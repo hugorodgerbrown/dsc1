@@ -313,10 +313,14 @@ function shuffle(arr) {
 
 const LETTERS = ["A", "B", "C", "D"];
 
+// DSC1 written module: 50 questions, pass mark 40/50 (80%).
+const EXAM_SIZE = 50;
+const EXAM_PASS = 40;
+
 export default function App() {
   // deck can be a cat string, "ALL", "ALL_SPECIES", or null (home)
   const [deck, setDeck] = useState(null);
-  const [mode, setMode] = useState("mcq"); // "mcq" | "flash" — persists across decks
+  const [mode, setMode] = useState("mcq"); // "mcq" | "flash" | "exam" — persists across decks
   const [order, setOrder] = useState([]);
   const [pos, setPos] = useState(0);
   const [wrong, setWrong] = useState([]); // wrong letters tried on current question
@@ -324,6 +328,10 @@ export default function App() {
   const [flipped, setFlipped] = useState(false); // flashcard revealed
   const [hits, setHits] = useState(0); // correct attempts (score numerator)
   const [tries, setTries] = useState(0); // total attempts (score denominator)
+  // exam mode
+  const [examPick, setExamPick] = useState(null); // letter chosen for current question
+  const [examAnswers, setExamAnswers] = useState({}); // id -> chosen letter
+  const [finished, setFinished] = useState(false); // exam results shown
 
   const byId = useMemo(
     () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q])),
@@ -347,21 +355,29 @@ export default function App() {
     return colorFor[deck] || "#f2f5fa";
   }, [deck, colorFor]);
 
-  const startDeck = useCallback((d) => {
-    let ids;
-    if (d === "ALL") ids = QUESTIONS.map((q) => q.id);
-    else if (d === "ALL_SPECIES")
-      ids = QUESTIONS.filter((q) => SPECIES_CATS.has(q.cat)).map((q) => q.id);
-    else ids = QUESTIONS.filter((q) => q.cat === d).map((q) => q.id);
-    setDeck(d);
-    setOrder(shuffle(ids));
-    setPos(0);
-    setWrong([]);
-    setSolved(false);
-    setFlipped(false);
-    setHits(0);
-    setTries(0);
-  }, []);
+  const startDeck = useCallback(
+    (d) => {
+      let ids;
+      if (d === "ALL") ids = QUESTIONS.map((q) => q.id);
+      else if (d === "ALL_SPECIES")
+        ids = QUESTIONS.filter((q) => SPECIES_CATS.has(q.cat)).map((q) => q.id);
+      else ids = QUESTIONS.filter((q) => q.cat === d).map((q) => q.id);
+      let shuffled = shuffle(ids);
+      if (mode === "exam") shuffled = shuffled.slice(0, EXAM_SIZE);
+      setDeck(d);
+      setOrder(shuffled);
+      setPos(0);
+      setWrong([]);
+      setSolved(false);
+      setFlipped(false);
+      setHits(0);
+      setTries(0);
+      setExamPick(null);
+      setExamAnswers({});
+      setFinished(false);
+    },
+    [mode]
+  );
 
   const q = byId[order[pos]];
 
@@ -402,6 +418,47 @@ export default function App() {
     [order.length]
   );
 
+  // Exam: single pick, locked, no feedback. Recorded for end-of-exam results.
+  const examChoose = useCallback(
+    (letter, e) => {
+      if (e && e.currentTarget) e.currentTarget.blur();
+      if (examPick) return; // one pick per question
+      setExamPick(letter);
+      if (q) setExamAnswers((a) => ({ ...a, [q.id]: letter }));
+    },
+    [examPick, q]
+  );
+
+  const examNext = useCallback(() => {
+    if (pos + 1 >= order.length) {
+      setFinished(true);
+    } else {
+      setExamPick(null);
+      setPos((p) => p + 1);
+    }
+  }, [pos, order.length]);
+
+  // Exam results (computed when finished).
+  const examResult = useMemo(() => {
+    if (mode !== "exam") return null;
+    let score = 0;
+    const byCat = {};
+    for (const id of order) {
+      const qq = byId[id];
+      if (!qq) continue;
+      const picked = examAnswers[id];
+      const ok = picked === qq.correct;
+      if (ok) score += 1;
+      const cat = qq.cat;
+      if (!byCat[cat]) byCat[cat] = { correct: 0, total: 0 };
+      byCat[cat].total += 1;
+      if (ok) byCat[cat].correct += 1;
+    }
+    const total = order.length;
+    const passNeeded = Math.min(EXAM_PASS, total); // scale if deck < 50
+    return { score, total, passNeeded, passed: score >= passNeeded, byCat };
+  }, [mode, order, examAnswers, byId]);
+
   const correct = hits;
 
   // Count questions per deck for the home screen.
@@ -427,7 +484,7 @@ export default function App() {
               style={{ ...styles.segBtn, ...(mode === "mcq" ? styles.segActive : {}) }}
               onClick={() => setMode("mcq")}
             >
-              Multiple choice
+              Practice
             </button>
             <button
               style={{ ...styles.segBtn, ...(mode === "flash" ? styles.segActive : {}) }}
@@ -435,7 +492,19 @@ export default function App() {
             >
               Flashcards
             </button>
+            <button
+              style={{ ...styles.segBtn, ...(mode === "exam" ? styles.segActive : {}) }}
+              onClick={() => setMode("exam")}
+            >
+              Mock exam
+            </button>
           </div>
+
+          {mode === "exam" && (
+            <p style={styles.examNote}>
+              Mock exam draws {EXAM_SIZE} random questions from your chosen deck — no feedback until the end. Pass mark {EXAM_PASS}/{EXAM_SIZE}. Decks with fewer than {EXAM_SIZE} questions use all of them.
+            </p>
+          )}
 
           <div style={{ ...styles.divider, marginTop: 22 }}>QUESTION BANKS</div>
 
@@ -465,6 +534,82 @@ export default function App() {
               <span style={styles.deckCount}>{counts[d.cat] || 0}</span>
             </button>
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ── EXAM RESULTS ───────────────────────────────────────────────────────────
+  if (mode === "exam" && finished && examResult) {
+    const { score, total, passNeeded, passed, byCat } = examResult;
+    const pct = total ? Math.round((score / total) * 100) : 0;
+    return (
+      <div style={styles.root}>
+        <div style={styles.wrap}>
+          <header style={styles.header}>
+            <button style={styles.backBtn} onClick={() => setDeck(null)}>
+              ‹ Decks
+            </button>
+            <div style={styles.deckTag}>
+              <span style={{ ...styles.deckDot, background: deckColor }} />
+              {deckLabel} · Mock exam
+            </div>
+            <span style={{ width: 38 }} />
+          </header>
+
+          <div
+            style={{
+              ...styles.card,
+              borderTop: `3px solid ${passed ? "#CCFF66" : "#FF6699"}`,
+              textAlign: "center",
+              paddingTop: 30,
+              paddingBottom: 30,
+            }}
+          >
+            <div style={{ ...styles.resultVerdict, color: passed ? "#CCFF66" : "#FF6699" }}>
+              {passed ? "PASS" : "FAIL"}
+            </div>
+            <div style={styles.resultScore}>
+              {score}
+              <span style={styles.resultScoreTotal}> / {total}</span>
+            </div>
+            <div style={styles.resultPct}>{pct}%</div>
+            <div style={styles.resultThreshold}>
+              Pass mark {passNeeded} / {total}
+              {total < EXAM_SIZE ? " (short deck)" : ""}
+            </div>
+          </div>
+
+          <div style={styles.breakdownWrap}>
+            <div style={styles.breakdownTitle}>BY TOPIC</div>
+            {Object.entries(byCat)
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([cat, { correct: c, total: t }]) => {
+                const short = (DECKS.find((d) => d.cat === cat) || {}).short || cat;
+                const cpct = t ? Math.round((c / t) * 100) : 0;
+                return (
+                  <div key={cat} style={styles.breakdownRow}>
+                    <span style={styles.breakdownName}>
+                      <span style={{ ...styles.deckDot, background: colorFor[cat] || "#fff" }} />
+                      {short}
+                    </span>
+                    <span style={styles.breakdownScore}>
+                      <span style={styles.breakdownFrac}>{c}/{t}</span>
+                      <span style={{ ...styles.breakdownPct, color: cpct >= 80 ? "#CCFF66" : cpct >= 50 ? "#FFCC33" : "#FF6699" }}>
+                        {cpct}%
+                      </span>
+                    </span>
+                  </div>
+                );
+              })}
+          </div>
+
+          <button style={styles.nextBtn} onClick={() => startDeck(deck)}>
+            Retake mock exam →
+          </button>
+          <button style={{ ...styles.backBtn, width: "100%", padding: "13px 0", fontSize: 14 }} onClick={() => setDeck(null)}>
+            Back to decks
+          </button>
         </div>
       </div>
     );
@@ -532,6 +677,27 @@ export default function App() {
                     })}
                   </div>
                 </>
+              ) : mode === "exam" ? (
+                <>
+                  <div style={styles.options}>
+                    {optOrder.map((letter) => {
+                      // No right/wrong feedback in exam — just show the selection.
+                      let s = { ...styles.option };
+                      if (examPick === letter) s = { ...s, ...styles.optSelected };
+                      return (
+                        <button
+                          key={letter}
+                          style={s}
+                          onClick={(e) => examChoose(letter, e)}
+                          disabled={!!examPick}
+                        >
+                          <span>{q[letter]}</span>
+                          {examPick === letter && <span style={styles.mark}>●</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
               ) : (
                 <div
                   style={styles.flashReveal}
@@ -565,6 +731,14 @@ export default function App() {
               >
                 Next question →
               </button>
+            ) : mode === "exam" ? (
+              <button
+                style={{ ...styles.nextBtn, opacity: examPick ? 1 : 0.4, cursor: examPick ? "pointer" : "not-allowed" }}
+                onClick={examNext}
+                disabled={!examPick}
+              >
+                {pos + 1 >= order.length ? "Finish & see results →" : "Next question →"}
+              </button>
             ) : flipped ? (
               <div style={styles.gradeRow}>
                 <button style={{ ...styles.gradeBtn, ...styles.missBtn }} onClick={() => grade(false)}>
@@ -585,16 +759,32 @@ export default function App() {
         )}
 
         <footer style={styles.footer}>
-          <div style={styles.progressRow}>
-            <span>{tries} {tries === 1 ? "attempt" : "attempts"}</span>
-            <span style={styles.scoreChips}>
-              <span style={{ color: "#CCFF66" }}>✓ {correct}</span>
-              <span style={{ color: "#FF6699" }}>✕ {tries - correct}</span>
-              <span style={{ opacity: 0.6 }}>{tries ? Math.round((correct / tries) * 100) : 0}%</span>
-            </span>
-          </div>
+          {mode === "exam" ? (
+            <div style={styles.progressRow}>
+              <span>Question {pos + 1} of {order.length}</span>
+              <span style={{ opacity: 0.6 }}>{Object.keys(examAnswers).length} answered</span>
+            </div>
+          ) : (
+            <div style={styles.progressRow}>
+              <span>{tries} {tries === 1 ? "attempt" : "attempts"}</span>
+              <span style={styles.scoreChips}>
+                <span style={{ color: "#CCFF66" }}>✓ {correct}</span>
+                <span style={{ color: "#FF6699" }}>✕ {tries - correct}</span>
+                <span style={{ opacity: 0.6 }}>{tries ? Math.round((correct / tries) * 100) : 0}%</span>
+              </span>
+            </div>
+          )}
           <div style={styles.track}>
-            <div style={{ ...styles.fill, width: order.length ? `${((pos + (mode === "mcq" ? (solved ? 1 : 0) : flipped ? 1 : 0)) / order.length) * 100}%` : "0%" }} />
+            <div
+              style={{
+                ...styles.fill,
+                width: order.length
+                  ? `${(((mode === "exam"
+                      ? pos + (examPick ? 1 : 0)
+                      : pos + (mode === "mcq" ? (solved ? 1 : 0) : flipped ? 1 : 0)) ) / order.length) * 100}%`
+                  : "0%",
+              }}
+            />
           </div>
         </footer>
       </div>
@@ -641,6 +831,46 @@ const styles = {
     transition: "all .15s",
   },
   segActive: { background: "rgba(242,245,250,0.12)", color: "#f2f5fa" },
+  examNote: {
+    margin: "12px 2px 0",
+    fontSize: 13,
+    lineHeight: 1.5,
+    color: "#8ea1c0",
+    background: "rgba(255,255,255,0.04)",
+    border: "1px solid rgba(255,255,255,0.08)",
+    borderRadius: 10,
+    padding: "11px 13px",
+  },
+  resultVerdict: { fontSize: 15, fontWeight: 800, letterSpacing: "0.22em", marginBottom: 10 },
+  resultScore: { fontSize: 56, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em" },
+  resultScoreTotal: { fontSize: 26, fontWeight: 600, color: "#7f93b4" },
+  resultPct: { fontSize: 20, fontWeight: 700, color: "#cdd8ea", marginTop: 8 },
+  resultThreshold: { fontSize: 13, color: "#7f93b4", marginTop: 12 },
+  breakdownWrap: {
+    background: "rgba(255,255,255,0.03)",
+    border: "1px solid rgba(255,255,255,0.08)",
+    borderRadius: 16,
+    padding: "8px 6px",
+    marginBottom: 16,
+  },
+  breakdownTitle: {
+    fontSize: 11,
+    fontWeight: 700,
+    letterSpacing: "0.16em",
+    color: "#5f75a0",
+    padding: "10px 12px 6px",
+  },
+  breakdownRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "9px 12px",
+    fontSize: 14,
+  },
+  breakdownName: { display: "inline-flex", alignItems: "center", gap: 9, color: "#dbe4f2" },
+  breakdownScore: { display: "inline-flex", alignItems: "center", gap: 12 },
+  breakdownFrac: { color: "#8ea1c0", fontVariantNumeric: "tabular-nums" },
+  breakdownPct: { fontWeight: 700, fontVariantNumeric: "tabular-nums", minWidth: 42, textAlign: "right" },
   deckRow: {
     display: "flex",
     justifyContent: "space-between",
@@ -786,6 +1016,7 @@ const styles = {
 
   options: { display: "flex", flexDirection: "column", gap: 10 },
   option: {
+    position: "relative",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
@@ -797,6 +1028,7 @@ const styles = {
     color: "#eaf0f9",
     borderRadius: 13,
     padding: "13px 15px",
+    paddingRight: 42,
     fontSize: 14.5,
     lineHeight: 1.35,
     fontWeight: 500,
@@ -807,8 +1039,18 @@ const styles = {
   },
   optCorrect: { background: "rgba(204,255,102,0.14)", borderColor: "#CCFF66", color: "#eaffcf" },
   optWrong: { background: "rgba(255,102,153,0.14)", borderColor: "#FF6699", color: "#ffdce8" },
+  optSelected: { background: "rgba(255,255,255,0.13)", borderColor: "rgba(255,255,255,0.5)", color: "#fff" },
   optDim: { opacity: 0.42 },
-  mark: { fontWeight: 800, fontSize: 16, flexShrink: 0 },
+  mark: {
+    position: "absolute",
+    right: 15,
+    top: "50%",
+    transform: "translateY(-50%)",
+    fontWeight: 800,
+    fontSize: 15,
+    lineHeight: 1,
+    pointerEvents: "none",
+  },
   noteBox: {
     marginTop: 18,
     padding: "13px 15px",
