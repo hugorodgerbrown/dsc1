@@ -286,7 +286,7 @@ export const QUESTIONS = [
   {id:283,cat:"Species: Chinese Water Deer",q:"Chinese water deer does may have their first fawns at the age of?",A:"Six months",B:"One year old",C:"Two years old",D:"Three years old",correct:"B"},
 ];
 // ─── Deck config: order, colour, short label ────────────────────────────────
-const DECKS = [
+const WRITTEN_DECKS = [
   { cat: "General biology & behaviour", short: "Biology & behaviour", color: "#CCFF66" },
   { cat: "The shot & after", short: "The shot & after", color: "#FFCC33" },
   { cat: "Safety & fieldcraft", short: "Safety & fieldcraft", color: "#66CCFF" },
@@ -300,7 +300,266 @@ const DECKS = [
   { cat: "Species: Chinese Water Deer", short: "Species - Chinese Water Deer", color: "#E86AB8" },
 ];
 
-const SPECIES_CATS = new Set(DECKS.filter((d) => d.cat.startsWith("Species:")).map((d) => d.cat));
+// ── Meat & hygiene track (DSC1 "Large Game" + FSA "Common hygiene") ──────────
+// Two sources, mixed answered/unanswered — handled PER QUESTION, not per track:
+//   • Deer (D1–D75) + Wild boar (W76–W86): from the DMQ "Industry Large Game
+//     Questions 2022" paper, which has NO answer key → correct:"?" (unanswered).
+//     These are shown but their answers are disabled/labelled until a key is set.
+//   • Hygiene (H1–H119): from the FSA "Common hygiene questions May 2022" paper,
+//     whose correct option is highlighted yellow → answers extracted, playable.
+// A question is "answered" when `correct` is a real letter; "?" means unanswered.
+// To enable the Large Game answers later, replace each "?" with A/B/C/D.
+// `code` is the source question number; ids are unique within this track.
+export const MEAT_QUESTIONS = [
+  {id:1,code:"D1",cat:"Deer",q:"You stalk a deer that clearly sees you and does not take flight. Should you:",A:"Think you are a good stalker",B:"Leave it to get better",C:"Appreciating that this could be normal, even so suspect a diseased or wounded deer",D:"Shoot it and leave it to decay naturally",correct:"?"},
+  {id:2,code:"D2",cat:"Deer",q:"A deer in the wild shows no fear of humans when approached. Is this:",A:"Because it has not seen you",B:"Normal behaviour in winter months only",C:"Normal behaviour for muntjac deer",D:"Abnormal Behaviour",correct:"?"},
+  {id:3,code:"D3",cat:"Deer",q:"A herd of deer in woodland have become used to human activity such as walkers and during the culling of these deer you can stalk in very close to these animals. Is this:",A:"Abnormal behaviour for deer in the closed season",B:"Normal behaviour for deer in the closed season",C:"Normal behaviour for these deer",D:"Abnormal behaviours at any time of year",correct:"?"},
+  {id:4,code:"D4",cat:"Deer",q:"A roe deer senses you as you stalk through the wood and takes flight. Is this:",A:"Normal behaviour",B:"Abnormal behaviour",C:"Unusual for roe deer",D:"Normal as it is female",correct:"?"},
+  {id:5,code:"D5",cat:"Deer",q:"A red deer stag in October is seen chasing other deer, roaring, fighting and constantly urinating over itself. Is this behaviour:",A:"Abnormal - a probable sign of rabies",B:"Normal – they act like this all year round",C:"Normal – it is typical rutting behaviours",D:"Abnormal - a probable sign of a brain disease/Spongiform Encephalopathy",correct:"?"},
+  {id:6,code:"D6",cat:"Deer",q:"In late July a roe buck is seen chasing a doe round and round a tree stump. Is this behaviour:",A:"Normal – it is typical rutting behaviours",B:"Abnormal - a probable sign of rabies",C:"Normal – roe bucks act like this all year round",D:"Abnormal - a probable sign of brain disease/Spongiform Encephalopathy",correct:"?"},
+  {id:7,code:"D7",cat:"Deer",q:"A roe deer seen feeding on oilseed rape in winter appears to be blind and shows no fear of man. When it is dispatched the trained hunter should:",A:"Remove the head, pluck and label the carcass as correctly inspected",B:"Deliver the carcass to the dealer un-eviscerated and with head on",C:"Destroy the carcass as unfit for human consumption",D:"Deliver the carcass to the dealer with its pluck and head with a note of the circumstances",correct:"?"},
+  {id:8,code:"D8",cat:"Deer",q:"Two stags are fighting- one gores the other in the eye and the injured animal is shot. What should be done with the carcass?",A:"It can only be sold if the injury is reported to the Animal and Plant Health Agency Service first",B:"It is unfit for human consumption due to the damaged eye",C:"It is unsafe to eat: no stag is injured fighting unless diseased or very old",D:"It can be sold into the food chain after inspection in the normal way",correct:"?"},
+  {id:9,code:"D9",cat:"Deer",q:"Before a red deer stag is shot in late October, it appeared tired and listless. On inspection it has no fat, a shaggy coat covered in peat and urine and the hair on its belly is black and stinks. Are these symptoms:",A:"Abnormal signs suggesting Chronic Wasting Disease",B:"Normal signs at this time of year after rutting hard",C:"Normal in red deer - all wild stags are like this all the year round",D:"Highly abnormal - it must be a serious disease.",correct:"?"},
+  {id:10,code:"D10",cat:"Deer",q:"A muntjac doe is shot on 10 December and is found about to give birth. Is this:",A:"Quite normal and pregnancy has no adverse effect on the meat.",B:"Highly abnormal and the carcass will not be safe to eat",C:"Abnormal caused by sickness during the normal breeding period",D:"Highly abnormal but there is no risk to human health",correct:"?"},
+  {id:11,code:"D11",cat:"Deer",q:"A dead wild deer exhibits a large distended rumen (stomach) on inspection, after a lengthy follow up. Would you suspect the animal?",A:"Was dangerously infected with TB",B:"Was seriously infested with internal parasites",C:"Had been left too long before gralloching",D:"Had been over feeding on new growth",correct:"?"},
+  {id:12,code:"D12",cat:"Deer",q:"Swollen lymph glands and solid lumps in the lungs could indicate:",A:"TB",B:"Hydraulic tissue damage from the bullet track",C:"A healthy deer",D:"An old deer",correct:"?"},
+  {id:13,code:"D13",cat:"Deer",q:"Blisters on the lips, tongue and around and between the hooves could indicate:",A:"An old deer",B:"A healthy deer",C:"Foot & Mouth Disease",D:"A deer which lives in a damp wet area",correct:"?"},
+  {id:14,code:"D14",cat:"Deer",q:"You shoot a deer which is limping. During carcass inspection you find small blisters between the hooves. You should:",A:"Report the condition by telephone to the Animal and Plant Health Agency without delay",B:"Put the whole carcass into your car and take it to the Animal and Plant Health Agency immediately",C:"Dispose of it by burying the carcass at least 1 meter below ground as you do not need to inform anybody even though you cannot use it",D:"Label the carcass as inspected recording the condition and send it to the dealer with its legs attached",correct:"?"},
+  {id:15,code:"D15",cat:"Deer",q:"You inspect a deer carcass and find abnormal lymph nodes under the jaw and in the throat. This suggests:",A:"Bovine Tuberculosis",B:"Foot and mouth disease",C:"Tooth cavities and an ear infection",D:"Starvation",correct:"?"},
+  {id:16,code:"D16",cat:"Deer",q:"The symptoms of anthrax include a grossly enlarged spleen and dark bleeding from every orifice. This disease:",A:"Is common in UK deer.",B:"Is not dangerous to man and can be safely ignored",C:"Should be suspected whenever a deer is found to be in poor condition",D:"Has never been reported in UK deer",correct:"?"},
+  {id:17,code:"D17",cat:"Deer",q:"You witness a deer involved in a road traffic accident. With regard to food hygiene do you:",A:"Take the carcass to a game dealer",B:"Tell the driver of the car the carcass is ok to enter the food chain and he should sell the venison",C:"Inform the local Authority for them to dispose of it",D:"Offer to make sausages out of it for the driver",correct:"?"},
+  {id:18,code:"D18",cat:"Deer",q:"A deer has a wound which has become fly blown and infected. This will:",A:"Make the meat tough",B:"Make the meat more tender",C:"Possibly contaminate the carcass and render it unfit for human consumption",D:"Always taint the whole carcass",correct:"?"},
+  {id:19,code:"D19",cat:"Deer",q:"A deer which is very thin because it has not had enough to eat will be:",A:"Perhaps suitable to enter the food chain after close inspection by a trained hunter",B:"Good to eat because it does not have too much fat",C:"Difficult to cook",D:"Tender and tasty so it can be sold at a premium",correct:"?"},
+  {id:20,code:"D20",cat:"Deer",q:"At winters end, deer are often thin due to lack of food. At other times of the year deer which are thin should be:",A:"Buried as soon as possible",B:"Sent to the dealer with others in the hope that it will be accepted",C:"Carefully examined and inspected to identify any possible cause",D:"Eaten at home because it will not fetch a good price.",correct:"?"},
+  {id:21,code:"D21",cat:"Deer",q:"The surface of a roe liver has a mottled appearance with hard white lumps. This would suggest:",A:"The liver had been damaged by bullet fragments",B:"Liver Fluke",C:"A healthy deer",D:"An old deer",correct:"?"},
+  {id:22,code:"D22",cat:"Deer",q:"A Roe liver has thick white lining to the bile ducts and leaf like parasites in the bile ducts. This would suggest:",A:"Liver Fluke",B:"The liver had been damaged by bullet fragments",C:"A healthy deer",D:"An old deer",correct:"?"},
+  {id:23,code:"D23",cat:"Deer",q:"A carcass is found to have many white grubs under the skin along its back. What are these likely to be?",A:"Tick larvae",B:"Ked larvae",C:"Warble fly larvae",D:"Ring worm",correct:"?"},
+  {id:24,code:"D24",cat:"Deer",q:"The nasal bot fly parasite:",A:"Is a major killer of young deer every year",B:"Causes little discomfort to its deer host",C:"Causes the deer persistent irritation and discomfort",D:"Is easily got rid of by rubbing on a tree or post",correct:"?"},
+  {id:25,code:"D25",cat:"Deer",q:"Which of the following statements is true about warble fly in deer?",A:"It is found in red deer in Scotland",B:"It is found in all deer in Scotland",C:"It is common in red deer throughout the UK",D:"It is common in all deer throughout the UK",correct:"?"},
+  {id:26,code:"D26",cat:"Deer",q:"Which of these external parasites can carry Lyme Disease?",A:"Lice",B:"Head flies",C:"Warble flies",D:"Ticks",correct:"?"},
+  {id:27,code:"D27",cat:"Deer",q:"You find some flattened insects scuttling rapidly through the deer's hair. What are they?",A:"Lice",B:"Ticks",C:"Keds",D:"Bot flies",correct:"?"},
+  {id:28,code:"D28",cat:"Deer",q:"Lung worms are often found in wild roe deer. Symptoms include:",A:"Clear cysts on the surface of the lungs",B:"Purple inflammation throughout the lungs",C:"Bleeding and clotted blood in the lung tissue",D:"Whitish/pale grey solid patches in the lung tissue especially at lower edges",correct:"?"},
+  {id:29,code:"D29",cat:"Deer",q:"A red hind shot in Scotland in February has many white maggots under the skin on its back. These are:",A:"Warble fly larva – not dangerous to human health",B:"Round worms – dangerous to human health",C:"Bot fly – not dangerous to human health",D:"Tapeworms – dangerous to human health",correct:"?"},
+  {id:30,code:"D30",cat:"Deer",q:"On inspecting a deer pluck you find the liver is mottled and puckered and has liver flukes in the bile ducts but otherwise it is in good condition? Should you:",A:"Reject the carcass and dispose of it correctly",B:"Sell the carcass to your dealer noting it had liver fluke on your declaration",C:"Immediately ring the Animal and Plant Health Agency to report this dangerous disease",D:"Send the carcass to the game dealer with its pluck",correct:"?"},
+  {id:31,code:"D31",cat:"Deer",q:"A deer is shot in summer and has a very heavy tick burden. Should you:",A:"Treat the carcass in the normal way, if it is in normal condition, but try to avoid getting bitten by ticks yourself",B:"Reject the carcass as unfit for human consumption",C:"Spray the carcass with fly spray to kill the ticks",D:"Inform the Animal and Plant Health Agency",correct:"?"},
+  {id:32,code:"D32",cat:"Deer",q:"Numerous small, flat insects with six legs are seen running through the deer's hair as it hangs in the larder. These are:",A:"Ticks – they suck blood and can carry diseases",B:"Keds – they are not dangerous to human health",C:"Lice – they may be a sign of ill-health in the deer",D:"Blow flies – your larder is not fly-proof",correct:"?"},
+  {id:33,code:"D33",cat:"Deer",q:"You shoot a thin deer with a poor scruffy coat. On inspection, you find it is infested with small (2mm) reddish parasites with a dark line down their back. They are:",A:"Lice which have no food safety consequence but may indicate the deer is in poor condition",B:"Ticks which may bite humans but have no food safety consequence",C:"Keds which do not bite humans and have no food safety consequence",D:"Fleas which do not bite humans and have no food safety consequence",correct:"?"},
+  {id:34,code:"D34",cat:"Deer",q:"When preparing a roe buck trophy after selling the carcass to a dealer. On cutting the skull, you find several white grubs in the animal's nasal passage. You should:",A:"Call the dealer and ask him to destroy the carcass immediately",B:"Call the Animal and Plant Health Agency and report the matter",C:"Do both a and b above",D:"Do nothing, as it signifies Nasal Bot Fly, which is not dangerous to human health.",correct:"?"},
+  {id:35,code:"D35",cat:"Deer",q:"During inspection of the pluck, you find a clear, walnut-sized, cyst loosely attached to the liver. What following action should you take?",A:"Eat the carcass yourself and feed the offal to your dog",B:"Destroy the whole carcass as unfit for sale",C:"Retain the carcass and sample and report it to the Animal and Plant Health Agency",D:"Note the fact on your declaration and sell the carcass in the normal way",correct:"?"},
+  {id:36,code:"D36",cat:"Deer",q:"On inspecting the heart of a deer you have just culled you notice the heart is swollen and discoloured and the pericardium is not loose and lubricated around the heart. What should you do?",A:"Ignore it and sell the carcass locally",B:"Remove the heart note its condition on the declaration before sending to the game dealer",C:"Sell it to the dealer telling him everything was ok",D:"Incinerate the whole carcass and organs and stop culling in that area",correct:"?"},
+  {id:37,code:"D37",cat:"Deer",q:"On inspecting the organs of a deer you have just culled you notice the liver is swollen and discoloured. What should you do?",A:"Ignore it and sell the carcass locally",B:"Remove the liver note its condition on the declaration before sending to the game dealer",C:"Sell it to the dealer telling him everything was ok",D:"Incinerate the whole carcass and organs and stop culling in that area",correct:"?"},
+  {id:38,code:"D38",cat:"Deer",q:"On inspecting the organs of a deer you have just culled you notice the kidneys are swollen and discoloured. What should you do?",A:"Ignore it and sell the carcass locally",B:"Remove the kidneys note its condition on the declaration before sending to the game dealer",C:"Sell it to the dealer telling him everything was ok",D:"Incinerate the whole carcass and organs and stop culling in that area",correct:"?"},
+  {id:39,code:"D39",cat:"Deer",q:"If lice are present which is the most likely area in which to notice them on a deer carcass?",A:"Ears",B:"Face",C:"Groin",D:"Rump",correct:"?"},
+  {id:40,code:"D40",cat:"Deer",q:"If the joint between the hock and canon bones is swollen, what would this suggest to you?",A:"An old deer",B:"A healthy deer",C:"The joint is affected by arthritis",D:"Plague",correct:"?"},
+  {id:41,code:"D41",cat:"Deer",q:"You shoot a deer with a badly infected leg wound and it shows signs of infection throughout the carcass. Should you:",A:"Ensure the infected leg is removed before butchering the remainder for sale",B:"Sell the carcass because it is still good to eat",C:"Only give the venison to someone who is going to eat it themselves",D:"Dispose of the carcass in a recognised manner",correct:"?"},
+  {id:42,code:"D42",cat:"Deer",q:"You shoot a deer with a deformed foot. Should you:",A:"Reject the carcass as unfit for human consumption",B:"Note the fact on your declaration",C:"Only give the venison to some one who is going to eat it themselves",D:"Ensure the deformed foot is removed before butchering the remainder for sale",correct:"?"},
+  {id:43,code:"D43",cat:"Deer",q:"You shoot an old deer with a scruffy coat and a number of scabs and lesions all over the animal. In relation to food hygiene what would you do with this carcass?",A:"It has a serious health problems and you should destroy the carcass by incineration",B:"It cannot be sold but can be given away",C:"It should be buried quickly",D:"It can be sold after inspection in the normal way",correct:"?"},
+  {id:44,code:"D44",cat:"Deer",q:"You shoot a Sika stag in winter with small antlers still in velvet. This suggests:",A:"It has a serious health problems and should be destroyed",B:"It cannot be sold but can be given away",C:"It should be buried quickly",D:"It may be sold after inspection in the normal way.",correct:"?"},
+  {id:45,code:"D45",cat:"Deer",q:"You shoot a roe doe, with two small antlers. Is this?",A:"Abnormal and should be considered as a health risk",B:"Normal",C:"Abnormal but of no significance as a health risk",D:"Abnormal and must be reported to Animal and Plant Health Agency",correct:"?"},
+  {id:46,code:"D46",cat:"Deer",q:"A wild deer sees you approach and shows no fear. Is this:",A:"Abnormal behaviours at any time of year",B:"Normal behaviours for deer in the closed season",C:"Normal behaviours at any time of the year",D:"Abnormal behaviours for deer in the closed season",correct:"?"},
+  {id:47,code:"D47",cat:"Deer",q:"If you find blisters on the tongue and between the cleaves, what might that suggest to you?",A:"The animal had been licking fertilizer bags",B:"The animal had been feeding on thistles",C:"Possible Foot & Mouth disease",D:"The animal was suffering from swine fever",correct:"?"},
+  {id:48,code:"D48",cat:"Deer",q:"An injured deer which was thought to have lost a foot in a fox snare has been seen around for several years. When shot the carcass:",A:"Should be destroyed as unsafe to eat",B:"Should be inspected and sold in the normal way if found to be otherwise healthy",C:"Can only be fed to the dogs and not sold into the human food chain",D:"Should be reported to the Animal and Plant Health Agency",correct:"?"},
+  {id:49,code:"D49",cat:"Deer",q:"A young deer shot in early spring has diarrhoea. It is in reasonable condition for the time of year and you can find no indication of disease. You should:",A:"Inform the Animal and Plant Health Agency",B:"Reject the carcass and dispose of it",C:"Leave the carcass in the field to avoid contaminating your larder",D:"Send the carcass to the dealer in the normal way noting the condition on the declaration",correct:"?"},
+  {id:50,code:"D50",cat:"Deer",q:"You shoot a roe buck with corkscrew antlers. You should:",A:"Report the fact immediately to the Animal and Plant Health Agency",B:"Inspect the animal carefully for signs of internal disease",C:"Send the head and pluck to your dealer with the carcass",D:"Reject the carcass as unfit for human consumption",correct:"?"},
+  {id:51,code:"D51",cat:"Deer",q:"You shoot a roe doe in winter with small antlers in velvet. This suggests:",A:"It has a serious hormone problems and should be destroyed",B:"It counts as a buck and cannot be sold out of season",C:"It can be sold after inspection in the normal way noting the condition on the declaration",D:"It should be buried quickly",correct:"?"},
+  {id:52,code:"D52",cat:"Deer",q:"If the retropharyngeal and mesenteric nodes are enlarged what might this suggest to you?",A:"An old deer",B:"Foot & Mouth Disease",C:"A healthy deer",D:"Suspect TB",correct:"?"},
+  {id:53,code:"D53",cat:"Deer",q:"Bovine Tuberculosis is a notifiable disease – the most common symptoms are:",A:"Loss of hair",B:"Enlarged and/or Infected lymph glands at the back of the throat, in the gralloch and/or in the pluck",C:"Swollen and blistered feet and tongue",D:"Blindness",correct:"?"},
+  {id:54,code:"D54",cat:"Deer",q:"If any or both kidneys are grossly enlarged with fluid, what might that suggest to you?",A:"Hydronephrosis (a urinary blockage)",B:"Suspect TB",C:"Suspect Anthrax",D:"A normal kidney during periods of heavy rain",correct:"?"},
+  {id:55,code:"D55",cat:"Deer",q:"If you suspected anthrax in a deer you had shot what should you do?",A:"Ignore it and sell the carcass locally",B:"Isolate carcass and inform Animal and Plant Health Agency without delay",C:"Sell it to the dealer telling him everything was ok",D:"Incinerate the whole carcass and organs and stop culling in that area",correct:"?"},
+  {id:56,code:"D56",cat:"Deer",q:"When gralloching a deer you discover she is pregnant and the foetus has been dead for a long time. You should:",A:"Sell the carcass to a dealer in the normal way after inspection",B:"Only use the carcass for your own consumption",C:"Dispose of the carcass properly - it should not enter the food chain.",D:"Report the matter immediately to the Animal and Plant Health Agency Service",correct:"?"},
+  {id:57,code:"D57",cat:"Deer",q:"In late autumn/early winter, which internal organ is most likely to be encased in fat?",A:"Spleen",B:"Liver",C:"Kidneys",D:"Ovaries/testes",correct:"?"},
+  {id:58,code:"D58",cat:"Deer",q:"If you observe a swollen retropharyngeal lymph node what should you do?",A:"Cut it out and throw it away",B:"Ignore it as carcass looks ok",C:"Ignore it as the game dealer is only going to make sausages from the head and neck meat",D:"Isolate the carcass from other carcasses and report to the Animal and Plant Health Agency",correct:"?"},
+  {id:59,code:"D59",cat:"Deer",q:"If the retropharyngeal and mesenteric nodes are enlarged, what might that suggest?",A:"The animal has Bovine Tuberculosis",B:"The animal had liver fluke",C:"The animal had been feeding on thistles",D:"The animal was suffering from lung worm",correct:"?"},
+  {id:60,code:"D60",cat:"Deer",q:"You find a dead deer which looks in very poor condition and is bleeding from all body openings a dark foul smelling blood. What would you suspect and do in these circumstances.",A:"Its common condition in UK deer ignore it and bury the carcass.",B:"Suspect Anthrax and call Animal and Plant Health Agency straight away",C:"Suspect a disease but leave the carcass there and tell no one",D:"Is not dangerous to man and can be safely ignored and eaten",correct:"?"},
+  {id:61,code:"D61",cat:"Deer",q:"You shoot a limping deer in October. During carcass inspection you find a badly bruised shoulder the result of a rutting injury. You should:",A:"Report the condition by telephone to the Animal and Plant Health Agency without delay",B:"Put the whole carcass into your car and take it to the local Animal and Plant Health Agency the next day",C:"Dispose of it by burying the carcass at least 1 meter below ground as you do not need to inform anybody even though you cannot use it",D:"Record the condition on the declaration and send it to the dealer in the normal way.",correct:"?"},
+  {id:62,code:"D62",cat:"Deer",q:"You shoot a deer with a swollen knee joint on inspection you identify it is infected with septic arthritis. What should you do with that carcass?",A:"Labeled as correctly inspected, then delivered to the dealer",B:"Delivered to the dealer un-eviscerated and with head on",C:"Delivered to the dealer with its pluck and head with a note of the circumstances",D:"Destroyed as unfit for human consumption",correct:"?"},
+  {id:63,code:"D63",cat:"Deer",q:"You shoot a deer with a clear nasal discharge and rub patches on the side of the head, on inspection you identify it is infested with nasal bot fly larvae. What should you do with that carcass?",A:"Labeled as correctly inspected, then delivered to the dealer",B:"Delivered to the dealer un-eviscerated and with head on",C:"Delivered to the dealer with its pluck and head with a note of the circumstances",D:"Destroyed as unfit for human consumption",correct:"?"},
+  {id:64,code:"D64",cat:"Deer",q:"You observe a roe doe in Aug still retaining its previous year's winter coat. What would you suspect",A:"Suspect infected with Bovine Tuberculosis",B:"Seriously infested with internal parasites",C:"Seriously infested with external parasites",D:"Had been living on poor grazing",correct:"?"},
+  {id:65,code:"D65",cat:"Deer",q:"After gralloching deer in the field, which method reduces the risk of the environment contaminating the carcass?",A:"Keeping knife cuts large",B:"Avoiding dragging through dirty areas",C:"Float it down the stream",D:"Drag through wet areas to make it easy",correct:"?"},
+  {id:66,code:"D66",cat:"Deer",q:"When gralloching deer in the field, using small cuts helps to minimise?",A:"Chemical contamination",B:"Physical damage",C:"Environmental contamination",D:"Financial loses",correct:"?"},
+  {id:67,code:"D67",cat:"Deer",q:"A deer shot incorrectly in the stomach can lead to:",A:"Chemical contamination",B:"Lower financial return for the carcass",C:"Carcass contamination from gun oil in the barrel",D:"Carcass contamination from gut contents",correct:"?"},
+  {id:68,code:"D68",cat:"Deer",q:"The hunter has shot a deer that was facing him and the bullet has exited near its anus.The carcass is:",A:"Perfectly safe for human consumption",B:"OK to sell when it has been hosed out and trimmed",C:"Required as evidence for the subsequent court case",D:"Likely to be grossly contaminated and unfit for the human food chain",correct:"?"},
+  {id:69,code:"D69",cat:"Deer",q:"If venison is contaminated with gut contents, the risk to humans eating the meat is that they could:",A:"Be offended by the tainted meat",B:"Be infected with a disease like Tuberculosis",C:"Become sick from bacterial food poisoning like e-coli.",D:"Be infected with worms such as tape worm",correct:"?"},
+  {id:70,code:"D70",cat:"Deer",q:"You have to leave the carcass in the woods for 30 minutes in summer while you go to back to fetch a vehicle, you should:",A:"Hang it up in the shade wrapped in muslin or a fly net",B:"Bury the carcass with leaves to keep the flies off",C:"Put it in a plastic sack in the shade to keep the flies off",D:"Leave the carcass hanging in the sun to dry off the meat",correct:"?"},
+  {id:71,code:"D71",cat:"Deer",q:"You are a short distance from your larder when you shoot a deer - it is best practice to:",A:"Gralloch in the field because the carcass will go green if you delay",B:"Drag it back to keep your vehicle clean",C:"Load it into a vehicle and gralloch in the larder",D:"Gralloch in the field because there is less problem disposing of the offal",correct:"?"},
+  {id:72,code:"D72",cat:"Deer",q:"Why is the inspection of the carcass important?",A:"To get the best price for the carcass",B:"To ensure that the carcass is fit to enter the human food chain",C:"So the carcass can be exported",D:"To ensure you keep the best cuts of venison",correct:"?"},
+  {id:73,code:"D73",cat:"Deer",q:"What is the maximum temperature that large game should be stored at?",A:"3 °C",B:"5 °C",C:"7 °C",D:"9 °C",correct:"?"},
+  {id:74,code:"D74",cat:"Deer",q:"What is the correct chilling temperature of a deer carcass?",A:"Progressively chilled to between 1 & 7°C",B:"Progressively chilled to between 1 & 8°C",C:"Progressively chilled to between 1 & 9°C",D:"Progressively chilled to between 1 & 10°C",correct:"?"},
+  {id:75,code:"D75",cat:"Deer",q:"A deer is killed during a drive on a pheasant shoot with a shotgun using No 6 shot. Can you legally sell the carcass?",A:"No it had been taken by an illegal hunting method in the UK",B:"Yes as long as you inspect the carcass",C:"Yes as long as the shoot owner agrees it's your carcass",D:"As long as you tell DEFRA first",correct:"?"},
+  {id:76,code:"W76",cat:"Wild boar",q:"Which of the following diseases/conditions are particularly relevant to Wild Boar?",A:"Avian Tb and Scrapie",B:"Trichinella and Swine Fever",C:"Warble fly and Sunburn",D:"Phytophthora and Nasal Bot fly",correct:"?"},
+  {id:77,code:"W77",cat:"Wild boar",q:"What are the hunter's responsibilities regarding Trichinella testing?",A:"Trichinella testing is compulsory in all shot Wild Boar entering the food chain",B:"Trichinella testing is voluntary, kits are available from the FSA",C:"Trichinella testing by the hunter is only required if the carcass will be delivered to an AGHE",D:"Trichinella is not a disease relevant to Wild Boar",correct:"?"},
+  {id:78,code:"W78",cat:"Wild boar",q:"How should notifiable diseases in Wild Boar be reported?",A:"There is no requirement to report Notifiable diseases in Wild Boar",B:"Only suspected Swine Fever needs to be reported",C:"There is no need to report suspected Notifiable disease provided the carcass is buried immediately",D:"All notifiable disease should be reported to the Defra Rural Services Helpline or nearest APHA Field Services office in Scotland",correct:"?"},
+  {id:79,code:"W79",cat:"Wild boar",q:"Which food hygiene legislation is relevant to Wild Boar?",A:"All UK food hygiene regulations apply, together with the FSA Wild Game Guide",B:"Only farmed wild boar are covered by food regulations",C:"Only the Wild Game Guide applies",D:"Food hygiene regs do not apply to Wild Boar",correct:"?"},
+  {id:80,code:"W80",cat:"Wild boar",q:"For wild Boar carcasses being delivered by the hunter to an AGHE?",A:"The carcass can be delivered head and feet off",B:"the carcass can be delivered skinned",C:"The carcass can be delivered frozen",D:"The carcass must be delivered head & feet on with the diaphragm (or major part of it) intact",correct:"?"},
+  {id:81,code:"W81",cat:"Wild boar",q:"There are many notifiable diseases. Which list below is most relevant to Wild Boar?",A:"Rift Valley Fever, Rinderpest, Scrapie, Sheep Pox, Equine Infectious Anaemia",B:"African Swine Fever, Aujeszky's Disease, Classical Swine Fever, Swine Vesicular Disease, Foot and Mouth Disease",C:"Enzootic Bovine Leukosis, Epizootic Haemorrhagic Virus Disease, Epizootic Lymphangitis, Equine Viral Arteritis",D:"Glanders and Farcy, Goat Pox, Lumpy Skin Disease, Newcastle Disease",correct:"?"},
+  {id:82,code:"W82",cat:"Wild boar",q:"When gralloching a boar, you find a small, greenish liquid filled sack on the liver. What do you do?",A:"Suspect a disease so condemn the carcass",B:"Suspect disease so burn all internal organs",C:"Nothing, this is the gall bladder and is normal",D:"Call APHA to let them know what you have found",correct:"?"},
+  {id:83,code:"W83",cat:"Wild boar",q:"Which of the following best describes a boars hoofprint",A:"Small with pointed ends",B:"Large with pointed ends",C:"Large with 3 visible \"toeprints\"",D:"Large, rounded and often with 2 smaller prints at the rear from dew claws.",correct:"?"},
+  {id:84,code:"W84",cat:"Wild boar",q:"How do we test for Trichinella in a boar carcass?",A:"Cook and eat a small piece of meat to see if we get sick",B:"Take a sample of the boars haunch to be sent for testing",C:"Take a sample of the boars diaphragm, tongue or foreleg and send for testing",D:"We don't need to, there's no chance boar in the UK can carry trichinella",correct:"?"},
+  {id:85,code:"W85",cat:"Wild boar",q:"Which of the following describes the Trichinosis disease?",A:"Caused by a parasitic worm living in the muscles",B:"Caused by a virus",C:"Caused by bacteria in the boars mouth",D:"Caused by poor carcass handling",correct:"?"},
+  {id:86,code:"W86",cat:"Wild boar",q:"If you are unable to take a Trichinella sample from the diaphragm, where else is acceptable to sample?",A:"The foreleg and back of the tongue",B:"The ear tissue",C:"The intestines",D:"The snout",correct:"?"},
+  {id:87,code:"H1",cat:"Hygiene",q:"You have been instructed to immediately cull a deer on a field which has recently been spread with slurry. What would you do to comply with food hygiene regulations?",A:"Shoot and gralloch the animal in the field and sell to the game dealer as normal",B:"Shoot the deer but reject the carcass because of potential contamination",C:"Cull the deer and wash the carcass down to make it fit to go in the food chain",D:"Wait until the deer has moved off the field, then cull it and treat it as normal",correct:"B"},
+  {id:88,code:"H2",cat:"Hygiene",q:"Ideally, in the field you should try to hang a deer when gralloching because?",A:"It stops you getting back ache",B:"Reduces the risk of environmental contamination",C:"Reduces risk of fly strike",D:"Encourages external parasites to drop off naturally",correct:"B"},
+  {id:89,code:"H3",cat:"Hygiene",q:"Shot game that enters a water course is:",A:"Less likely to be damaged",B:"Safe as any contamination will wash off",C:"Likely to have bacteria transmitted to the carcass",D:"Safe as they are classed as potable water",correct:"C"},
+  {id:90,code:"H4",cat:"Hygiene",q:"Water required to keep a game larder and utensils clean can come from:",A:"Collected rainwater",B:"A water course or lake",C:"Any spring or stream",D:"A potable water supply",correct:"D"},
+  {id:91,code:"H5",cat:"Hygiene",q:"Soil and plant debris from the countryside:",A:"Can contaminate game meat with bacteria",B:"Is what makes game organic and is not dangerous",C:"Cannot transfer disease to meat or other animals",D:"Can make game gritty to eat but is not dangerous",correct:"A"},
+  {id:92,code:"H6",cat:"Hygiene",q:"You are asked to collect game carcasses with your vehicle which has been carrying a chemical sprayer, a chainsaw and petrol you should:",A:"Thoroughly wash your vehicle out then collect the game",B:"Put the game on some fresh leaves or straw",C:"Just put it in the back of the vehicle regardless",D:"Put the game in plastic bags in the back of the vehicle",correct:"A"},
+  {id:93,code:"H7",cat:"Hygiene",q:"Before loading carcasses into the back of a pick-up you should:",A:"Put a good layer of straw down",B:"Clean out the back and sterilise",C:"Use clean hessian or plastic seed sacks to absorb the blood",D:"Push the spare petrol can aside so you can load dogs and the game",correct:"B"},
+  {id:94,code:"H8",cat:"Hygiene",q:"You shoot 3 Fallow deer and 2 Muntjac on a morning stalk. Can you transport all of the deer together in your vehicle?",A:"Yes as long as you apply hygienic practices for transporting carcasses",B:"No species must be separated for transporting",C:"No not in the same vehicle as there is a risk of cross contamination",D:"As long as your game dealer agrees",correct:"A"},
+  {id:95,code:"H9",cat:"Hygiene",q:"You shoot several ducks of different species on a morning flight. Can you transport all of the carcasses together in your vehicle?",A:"Yes as long as you apply hygienic practices for transporting carcasses",B:"No species must be separated for transporting",C:"No not in the same vehicle as there is a risk of cross contamination",D:"As long as your game dealer agrees",correct:"A"},
+  {id:96,code:"H10",cat:"Hygiene",q:"The rule of storing fuel in a game larder is:",A:"It is fine to do so if there is no game in the larder at the same time",B:"The fuel is kept away from any game hanging up",C:"You scrub out the game larder properly afterwards before using it for game",D:"You should never store fuel in the game larder",correct:"D"},
+  {id:97,code:"H11",cat:"Hygiene",q:"A carcass stored in a garden shed for two days will be?",A:"A risk to human health",B:"Better tasting than one in a chiller",C:"Worth less when offered for sale",D:"Only fit for sausage meat",correct:"A"},
+  {id:98,code:"H12",cat:"Hygiene",q:"What is a zoonosis?",A:"A disease transmittable from wild animals to cattle",B:"A disease transmittable from plants to animals",C:"A disease transmittable from mammals to birds",D:"A disease transmittable from animals to humans",correct:"D"},
+  {id:99,code:"H13",cat:"Hygiene",q:"Identify the zoonotic diseases from the groups listed below:",A:"Yellow fever, Diphtheria, Polio, Cholera and Plague.",B:"Foot rot, arthritis, dermatitis, sway back and laminitis:",C:"Ticks, Keds, Lice, Warble fly and Nasal Bot fly",D:"TB, Rabies, Brucellosis and Avian influenza",correct:"D"},
+  {id:100,code:"H14",cat:"Hygiene",q:"Which of the following notifiable diseases can be transmitted to humans from animals?",A:"Liver fluke, lung worm, nasal bot, warble",B:"TB , Brucellosis, Rabies and psittacosis",C:"Measles",D:"Yellow fever",correct:"B"},
+  {id:101,code:"H15",cat:"Hygiene",q:"If bacteria from the environment get into game meat it could?",A:"Be detected and the meat thrown away",B:"Cause no harm to health",C:"Cause serious food poisoning",D:"Only harm the young and vulnerable",correct:"C"},
+  {id:102,code:"H16",cat:"Hygiene",q:"What is the most suitable material for lining a game larder?",A:"Oak panelling",B:"Lime washed brick walls",C:"Smooth, light in colour, impervious materials",D:"Unpainted thermal blocks",correct:"C"},
+  {id:103,code:"H17",cat:"Hygiene",q:"When preparing game you damage a work surface. You should:",A:"Repair it as soon as possible",B:"Wait until you get time before repairing the damage",C:"Wait until an EHO spots the damage",D:"Cover it up and hope that it won’t get spotted",correct:"A"},
+  {id:104,code:"H18",cat:"Hygiene",q:"Which of the following do not meet the hygiene standards for game larders?",A:"Cleanable hanging facilities",B:"A segregated hanging area, stainless steel fixtures and fittings",C:"Wooden handled knives and blocks",D:"A well ventilated brick building with good lighting",correct:"C"},
+  {id:105,code:"H19",cat:"Hygiene",q:"How often should you check your larder temperature?",A:"Daily",B:"Weekly",C:"Only during cold weather",D:"Only during hot weather",correct:"A"},
+  {id:106,code:"H20",cat:"Hygiene",q:"Why should larders have impervious ceilings, floors and walls?",A:"So you can write clearly on the wall",B:"To stop flies settling",C:"To keep the larder cool",D:"So the larder can be easily cleaned and sanitized",correct:"D"},
+  {id:107,code:"H21",cat:"Hygiene",q:"What material should be used for larder knife handles:",A:"Wood",B:"Plastic",C:"Bone",D:"Rubber",correct:"B"},
+  {id:108,code:"H22",cat:"Hygiene",q:"Which is the best method of cleaning a larder knife?",A:"Wash, rinse, and dry",B:"Disinfect and dry with a towel",C:"Rinse and dry with a cloth",D:"Wash, sanitise, and leave to dry",correct:"D"},
+  {id:109,code:"H23",cat:"Hygiene",q:"Larder tools and equipment are cleaned:",A:"After each use and before starting a new carcass",B:"Regularly once every two weeks",C:"At the beginning and end of the shooting season",D:"Only when heavily soiled",correct:"A"},
+  {id:110,code:"H24",cat:"Hygiene",q:"Cleaning equipment between uses:",A:"Is not necessary if tools have plastic handles",B:"Is not necessary if tools are made of stainless steel",C:"Reduces the risk of cross contamination",D:"Is not necessary if the larder is secure from pests and predators",correct:"C"},
+  {id:111,code:"H25",cat:"Hygiene",q:"Whilst preparing a carcass in the larder, you drop your knife on the floor. You should:",A:"Pick it up and carry on regardless",B:"Wipe the blade on the carcass",C:"Wipe the blade clean on a disposable paper towel",D:"Wash and sanitise it before continuing, or replace it",correct:"D"},
+  {id:112,code:"H26",cat:"Hygiene",q:"A game larder can be used to store:",A:"Carcasses and firearms and other shoot equipment",B:"Carcasses and preparation equipment only",C:"Chemicals as long as game is not present",D:"Equipment and firearms but not controlled chemicals",correct:"B"},
+  {id:113,code:"H27",cat:"Hygiene",q:"Smoking when working with carcasses:",A:"Good because it hides the smell",B:"Allowed, as long as the butts are disposed safely",C:"Not allowed as it creates a risk to food safety",D:"Good because it keeps the flies away from the carcasses",correct:"C"},
+  {id:114,code:"H28",cat:"Hygiene",q:"You arrive at the larder with several carcasses. You should:",A:"Unload everything onto the ground outside the larder",B:"Unload everything onto the larder floor to sort it out",C:"Unload straight from the vehicle onto gambrels in the larder",D:"Put the game in the cold store in sacks to hang up later",correct:"C"},
+  {id:115,code:"H29",cat:"Hygiene",q:"Which of the following statements is true?",A:"Fur and feathered game must be hung separately only if they were shot in different woods",B:"Fur and feathered game can be hung together in the larder",C:"You require two separate larders for fur and feather",D:"Fur and feathered game must be hung separately",correct:"D"},
+  {id:116,code:"H30",cat:"Hygiene",q:"Which one of the following is a common food pest?",A:"Spider",B:"Blowfly",C:"Woodlice",D:"Bee",correct:"B"},
+  {id:117,code:"H31",cat:"Hygiene",q:"The most effective way for laying pest bait (poison) is:",A:"On saucers in the larder, so it is easy to see how much bait has been taken",B:"Outside the larder in approved bait boxes",C:"Inside the larder in a wire cage",D:"In plastic sachets inside the larder, so it is easy to see when the bags are missing",correct:"B"},
+  {id:118,code:"H32",cat:"Hygiene",q:"Your larder door lets flies in through a gap by the hinges. You can best solve this problem by:",A:"Spraying the carcasses inside and out with fly spray",B:"Hanging up sticky fly papers near the carcasses",C:"Use a sealant in the gap to make the door fly-proof",D:"Giving a few squirts of fly spray into the air each time you close the door.",correct:"C"},
+  {id:119,code:"H33",cat:"Hygiene",q:"Contamination caused by pests in a larder can be dealt with by:",A:"Leaving food outside the larder for the pests to eat",B:"Using cats to control the pests",C:"Good temperature control",D:"Preventing access to pests",correct:"D"},
+  {id:120,code:"H34",cat:"Hygiene",q:"Indicate the main reason why pests are not allowed in a game larder:",A:"Pests make customers nervous",B:"Pests make staff nervous",C:"Pests can transfer food poisoning bacteria to food",D:"It is expensive to employ private contractors to get rid of pests",correct:"C"},
+  {id:121,code:"H35",cat:"Hygiene",q:"When should the larder be cleaned?",A:"Regularly once a month",B:"After each use and between batches of game",C:"At the beginning and end of the season",D:"Only when heavily soiled",correct:"B"},
+  {id:122,code:"H36",cat:"Hygiene",q:"Which of the following actions will help ensure that disinfectants are used effectively?",A:"Keep them topped up regularly",B:"Always store in a dark room",C:"Make them up as strong as possible",D:"Used in accordance with the label",correct:"D"},
+  {id:123,code:"H37",cat:"Hygiene",q:"What should you use when cleaning the larder floor and walls?",A:"A strong-smelling disinfectant like Jeyes fluid",B:"A pine-scented toilet disinfectant like Harpic",C:"An approved food safe cleaner",D:"Dilute ammonia or Savlon.",correct:"C"},
+  {id:124,code:"H38",cat:"Hygiene",q:"Disinfectants will do which of the following?",A:"Remove bacteria completely",B:"Remove stains from impervious surfaces",C:"Reduce the number of bacteria to a safe level",D:"Remove grease from working surfaces",correct:"C"},
+  {id:125,code:"H39",cat:"Hygiene",q:"If inappropriate cleaning agents are used in the larder, it may lead to:",A:"Game meat only being fit for your own consumption",B:"A public health risk if it enters the human food chain",C:"A lower financial return for the carcasses",D:"Sweet smelling carcasses",correct:"B"},
+  {id:126,code:"H40",cat:"Hygiene",q:"Your larder drain is smelly. You should:",A:"Flush it out well with clean water and an approved cleaning agent",B:"Pour a whole bottle of lavatory cleaner down it",C:"Use any brand of cleaner as long as it has a strong pine smell",D:"Use an air freshener until the weather gets colder",correct:"A"},
+  {id:127,code:"H41",cat:"Hygiene",q:"Which one of the following is the correct method of storing cleaning materials?",A:"In the game larder",B:"In the Gun room",C:"In a clearly marked cupboard",D:"On a window sill in the tool store",correct:"C"},
+  {id:128,code:"H42",cat:"Hygiene",q:"How can you make sure that cleaning agents are used properly?",A:"By always following the label",B:"Store them in the toilet",C:"Use double the concentration",D:"Add them to a detergent",correct:"A"},
+  {id:129,code:"H43",cat:"Hygiene",q:"Which one of the following statements is true?",A:"A detergent kills bacteria",B:"A sterilizer removes dirt",C:"Disinfectants cannot be used to sterilise a surface",D:"A sanitizer kills bacteria",correct:"D"},
+  {id:130,code:"H44",cat:"Hygiene",q:"Cleaning chemicals which are not rinsed from food handling areas:",A:"Can contaminate the food and may be a risk to human health",B:"Will help to keep the area clean over a longer period of time",C:"Demonstrate you have cleaned the larder",D:"Will breakdown when in contact with meat",correct:"A"},
+  {id:131,code:"H45",cat:"Hygiene",q:"Which one of the following statements best describes the action of a detergent?",A:"It kills all bacteria and cleans floors",B:"It removes grease and food debris but does not kill bacteria",C:"It sterilises worktops and leaves no smell",D:"It reduces the number of bacteria on worktops",correct:"B"},
+  {id:132,code:"H46",cat:"Hygiene",q:"The main reason for the use of disinfectants in the game meat industry is to:",A:"Mask the smell of rotten game",B:"Kill all bacteria on work surfaces and equipment",C:"Reduce bacteria to a safe level on work surfaces and equipment",D:"Remove dirt, grease and food particles",correct:"C"},
+  {id:133,code:"H47",cat:"Hygiene",q:"Disinfectants are used in food preparation areas to:",A:"Remove stains from surfaces",B:"Reduce bacteria to a safe level",C:"Reduce smells from drains",D:"Reduce the need for scrubbing",correct:"B"},
+  {id:134,code:"H48",cat:"Hygiene",q:"After each use, larders should be cleaned to:",A:"Keep them clean in case the EHO visits",B:"To keep the game dealer happy",C:"To ensure they do not get rusty and last a lifetime",D:"To prevent bacteria being transferred to the next batch of game",correct:"D"},
+  {id:135,code:"H49",cat:"Hygiene",q:"It is important to store larder waste in a sealed container, why?",A:"To keep the waste fresh",B:"To reduce the risk of cross contamination",C:"To help keep overalls clean",D:"To keep the temperature of the waste down",correct:"B"},
+  {id:136,code:"H50",cat:"Hygiene",q:"What is the minimum depth below ground that you should bury larder waste if permitted to do so on that site?",A:"1inch",B:"1cm",C:"1m",D:"1 foot",correct:"C"},
+  {id:137,code:"H51",cat:"Hygiene",q:"What should you do if you cut your finger whilst handling game?",A:"Carry on working",B:"Bandage the cut",C:"Stop work and go home",D:"Cover the cut with a waterproof blue coloured detectable dressing",correct:"D"},
+  {id:138,code:"H52",cat:"Hygiene",q:"Why should you wash your hands frequently whilst handling game?",A:"Stops you smelling of game",B:"To protect yourself from infection",C:"To reduce the risk of cross contamination",D:"To prevent your hands getting sore",correct:"C"},
+  {id:139,code:"H53",cat:"Hygiene",q:"Eating food of any type in the game larder is?",A:"Allowed if you wash your hands",B:"Poor hygiene practice and should not be allowed",C:"Allowed if you do not put food wrappers in the rubbish bin",D:"Allowed if you do not use the knives or other tools",correct:"B"},
+  {id:140,code:"H54",cat:"Hygiene",q:"Your assistant has diarrhoea and you are short-handed. You should tell them to:",A:"Stay close to a toilet and do all the larder work",B:"Go out to the woods but take plenty of toilet paper with him",C:"Not to handle game or do any larder work",D:"Stop complaining, take a pill and wear plastic gloves when handling game",correct:"C"},
+  {id:141,code:"H55",cat:"Hygiene",q:"You have a small open wound. You should:",A:"Wash the cut and apply antiseptic before dealing with game carcasses",B:"Put on a blue dressing and a plastic glove before handling any game",C:"Put on a bandage dressing to absorb the blood",D:"Ignore the wound, there is plenty of blood about anyway",correct:"B"},
+  {id:142,code:"H56",cat:"Hygiene",q:"It is muddy and wet. When you get to the larder, what is the minimum precaution you should take?",A:"Get finished quickly even if your clothes and boots are very muddy",B:"Not touch any carcass until you have changed into white clothes and a hairnet",C:"Wash your boots outside and put on a clean apron",D:"Keep a set of old overalls in the larder to protect your clothes from blood",correct:"C"},
+  {id:143,code:"H57",cat:"Hygiene",q:"When preparing carcasses in the larder, you should wash your hands and knife:",A:"On each occasion before you touch or cut exposed flesh",B:"Before you start and when you finish working on each carcass",C:"Only if they are very dirty",D:"Only if the deer had to be dragged during extraction and is muddy",correct:"B"},
+  {id:144,code:"H58",cat:"Hygiene",q:"You are suffering from food poisoning on the day of a shoot. Which ONE of the following should you do?",A:"Not work with game meat",B:"Work as normal.",C:"Take the day off",D:"Keep quiet about it",correct:"A"},
+  {id:145,code:"H59",cat:"Hygiene",q:"If a gamekeeper has a boil on their arm what should they do?",A:"Stay at home",B:"Tell the Environmental Health Department",C:"Work as normal",D:"Stay at work but wear a blue plaster over the boil and don’t handle the meat",correct:"D"},
+  {id:146,code:"H60",cat:"Hygiene",q:"Why would you have to avoid handling game meat if a member of your household has food poisoning symptoms?",A:"Handling meat could trigger symptoms in you",B:"Bacteria from the meat could make the sick person’s symptoms worse",C:"You might need to leave work quickly",D:"You may be carrying food poisoning germs without showing symptoms",correct:"D"},
+  {id:147,code:"H61",cat:"Hygiene",q:"Which one of the following is a common symptom of food poisoning?",A:"Vomiting",B:"Rashes",C:"Sore throat",D:"Blurred vision",correct:"A"},
+  {id:148,code:"H62",cat:"Hygiene",q:"Which one of the following is a common symptom of food poisoning?",A:"Diarrhoea",B:"Aching muscles",C:"Tiredness",D:"Sneezing",correct:"A"},
+  {id:149,code:"H63",cat:"Hygiene",q:"Which one of the following statements about food law is correct?",A:"Only the owner of a food business can be prosecuted",B:"You do not have to tell your supervisor if you have diarrhoea",C:"You break the law if you do not maintain minimum standards of cleanliness at work",D:"You cannot break Food Law if you are self employed",correct:"C"},
+  {id:150,code:"H64",cat:"Hygiene",q:"Which one of the following statements about food law is correct?",A:"Only needs to be registered as a food business if selling outside of the game season",B:"Any supply of processed game meat requires registration as a food business",C:"Only game dealers, shops and pubs selling food are considered food businesses",D:"You prepare game for your own consumption you must be registered as food business",correct:"B"},
+  {id:151,code:"H65",cat:"Hygiene",q:"If you are delivering carcasses to an Approved Game Handling Establishment, what minimum principles should you meet for personal hygiene?",A:"You should observe the current regulations and codes of practice for personal hygiene while handling wild game",B:"You can only handle game you shot and transported",C:"Make sure you have wiped any blood off your hands before handling the carcass",D:"You do not need to abide by any regulations for export carcasses",correct:"A"},
+  {id:152,code:"H66",cat:"Hygiene",q:"You have to change a wheel on your ATV before handling carcasses:",A:"There is no need to wash your hands",B:"Wash your hands in the nearest puddle",C:"There is no hygiene problem as long as the equipment used is clean",D:"You should wear clean plastic gloves whenever handling carcasses",correct:"D"},
+  {id:153,code:"H67",cat:"Hygiene",q:"Protective clothing is worn in the larder to:",A:"Protect personal clothing from becoming spoiled with blood",B:"Make the larder workforce look professional",C:"Impress the Environmental Health Officer",D:"Prevent personal clothing being a source of contamination",correct:"D"},
+  {id:154,code:"H68",cat:"Hygiene",q:"Hygiene regulations help ensure game larders maintain:",A:"Personal safety",B:"Food safety",C:"The Working Time Directive",D:"Health & Safety at Work",correct:"B"},
+  {id:155,code:"H69",cat:"Hygiene",q:"The light in a game larder must be:",A:"Not less than 2000 lux",B:"Not less than 3 x 5 foot neon tubes",C:"Sufficient to inspect carcasses",D:"A single 150 watt bulb",correct:"C"},
+  {id:156,code:"H70",cat:"Hygiene",q:"Which one of the following statements is correct?",A:"Food Laws protects the consumer from poor food hygiene practices",B:"Only large food companies have to have hazard analysis",C:"Food Laws do not apply to a stand selling hot dogs at a funfair",D:"Food laws only applies to medium-high risk food",correct:"A"},
+  {id:157,code:"H71",cat:"Hygiene",q:"Which one of the following statements about bacteria is correct?",A:"Insects do not spread bacteria",B:"All bacteria can be washed off food",C:"Bacteria grow best below 5ºC",D:"Dirty cloths can spread bacteria",correct:"D"},
+  {id:158,code:"H72",cat:"Hygiene",q:"At which one of the following temperatures do food poisoning bacteria grow best?",A:"7º C",B:"53º C",C:"37º C",D:"75º C",correct:"C"},
+  {id:159,code:"H73",cat:"Hygiene",q:"Which one of the following statements is true?",A:"All food businesses must be registered",B:"Lavatories must lead directly into food rooms",C:"Smoking is not allowed within 50 meters of a food production area",D:"All food handlers with less than 12 months experience need a medical before they start work",correct:"A"},
+  {id:160,code:"H74",cat:"Hygiene",q:"Which one of the following is a legal requirement for a food business?",A:"They must only employ staff aged 18 or over",B:"Premises must be maintained in good condition and kept clean",C:"There must be a canteen serving hot drinks for breaks",D:"There must be a ‘NO SMOKING’ notice in the toilets",correct:"B"},
+  {id:161,code:"H75",cat:"Hygiene",q:"A well designed game larder has:",A:"Sufficient room and light to handle/inspect game easily and store it",B:"Poor insulation which will not prevent game from heating up",C:"No door to allow easy access with trays and carcasses",D:"A wooden floor and walls so blood can drain away easily",correct:"A"},
+  {id:162,code:"H76",cat:"Hygiene",q:"Hygiene regulations lay down measures to ensure that game transport:",A:"Maintains the safety of food",B:"Maintains driver safety",C:"Has a limited environmental impact",D:"Stipulates minimum quantities of food transported",correct:"A"},
+  {id:163,code:"H77",cat:"Hygiene",q:"When recovering game from the field to the larder, the best method of transport is:",A:"The quickest and cheapest to run",B:"The largest and best cross-country performance",C:"The one which gets the game home in best condition.",D:"The one which has the most traditional image",correct:"C"},
+  {id:164,code:"H78",cat:"Hygiene",q:"It is a legal requirement for larder equipment & tools to be?",A:"Cleanable",B:"Easy to use",C:"Recorded",D:"Disposable",correct:"A"},
+  {id:165,code:"H79",cat:"Hygiene",q:"Which of the following features of larder tools and equipment is controlled by food hygiene legislation?",A:"Safety",B:"Ease of cleaning",C:"Appearance",D:"Colour",correct:"B"},
+  {id:166,code:"H80",cat:"Hygiene",q:"All work surfaces used in a game larder must be made of:",A:"Sanded and varnished planks of timber",B:"Non-absorbent materials",C:"Solid beech blocks and sawn wood",D:"Asbestos sheeting.",correct:"B"},
+  {id:167,code:"H81",cat:"Hygiene",q:"HACCP Plan (Hazard Analysis Critical Control Point) should start :",A:"When preparing to hunt game",B:"When disposing of game",C:"When the game arrives at the larder",D:"When game arrives at the game dealer",correct:"A"},
+  {id:168,code:"H82",cat:"Hygiene",q:"Which one of the following statements about HACCP is true?",A:"It is primarily concerned with the management of food safety",B:"It is intended to reduce weekly working hours",C:"The purpose is to reduce accidents by game delivery vehicles",D:"It increases the value of wild game meat",correct:"A"},
+  {id:169,code:"H83",cat:"Hygiene",q:"Which one of the following statements best describes ‘Hazard Analysis Critical Control Point system’ (HACCP)?",A:"HACCP seeks to identify food hygiene hazards and control them",B:"HACCP is mainly concerned with fire prevention and escape on the premises",C:"The entire HACCP system only needs to be reviewed once every 4 years",D:"HACCP is not suitable for use in game collecting centres",correct:"A"},
+  {id:170,code:"H84",cat:"Hygiene",q:"Who must follow the HACCP principles?",A:"Game dealers only",B:"Only stalkers and game shooters",C:"The local authority Environmental Health Officer",D:"Everyone involved in handling game carcasses",correct:"D"},
+  {id:171,code:"H85",cat:"Hygiene",q:"Who must maintain records when placing a carcass into the human food chain?",A:"The Veterinary officer at an approved game dealer only",B:"Food Business Operators only",C:"Everyone who supplies game at each level",D:"The local authority Environmental Health Officer",correct:"C"},
+  {id:172,code:"H86",cat:"Hygiene",q:"All game being supplied to an Approved Game Handling Establishment must first be inspected by:",A:"The land owner or representing agent",B:"Any Gamekeeper/ stalker",C:"A trained person",D:"The driver of the delivery vehicle",correct:"C"},
+  {id:173,code:"H87",cat:"Hygiene",q:"Good record keeping is important for food safety because it enables:",A:"The accountants and tax man to detect fraud",B:"Customers to sue the suppliers of tough meat more easily",C:"The police to get written evidence to prosecute poachers",D:"Game to be traced both forward and back within the food chain",correct:"D"},
+  {id:174,code:"H88",cat:"Hygiene",q:"Labelling of large game is required if it is being supplied to a game dealer - at what stage should this be undertaken?",A:"Immediately the deer is removed from where it was shot",B:"On arrival at the game larder",C:"When it is delivered to the game dealer’s door",D:"After inspection by a trained person",correct:"D"},
+  {id:175,code:"H89",cat:"Hygiene",q:"If you sell a carcass to a game dealer with a declaration you have signed, but have not actually inspected the carcass or internal organs you have?",A:"Committed an offence under the Food Hygiene Regulations",B:"To tell the game dealer",C:"Sell carcass to be processed into burgers in the local hotel only",D:"To ensure you keep the best cuts of venison",correct:"A"},
+  {id:176,code:"H90",cat:"Hygiene",q:"Traceability requires labelling of large game carcasses. At what stage should this be undertaken?",A:"As soon as the animal is found",B:"Before removal from the larder",C:"After inspection by a trained person",D:"On delivery to the game dealer",correct:"C"},
+  {id:177,code:"H91",cat:"Hygiene",q:"All operators of food businesses must keep sufficiently detailed and accurate records to allow:",A:"Food to be traced from supplier to those supplied at each stage",B:"The weight loss in processing to be calculated",C:"County of origin to be put on the label",D:"Any fraud to be detected",correct:"A"},
+  {id:178,code:"H92",cat:"Hygiene",q:"The declaration completed by a trained person for a large game carcass after inspection and before sale must show:",A:"Name and address of trained person to whom payment should be made",B:"Weight, age and species of animal only",C:"Name of trained person, number, time, date, place of killing and declare it shows no abnormalities",D:"Name of trained person, temperature and weight before gralloching.",correct:"C"},
+  {id:179,code:"H93",cat:"Hygiene",q:"As the only trained person on a shoot, you should:",A:"Ask the other hunters if the game was behaving normally before being shot and inspect all carcasses yourself",B:"Only inspect those carcasses where a problem is reported",C:"Require all game to be kept un-gralloched until the end of the day so you can do everything yourself at the same time",D:"Issue all hunters and assistants with your labels and tell them to inspect the carcasses and plucks themselves",correct:"A"},
+  {id:180,code:"H94",cat:"Hygiene",q:"You are the only trained hunter on the estate but you have 2 assistants helping you with a deer cull. They may:",A:"Gralloch and inspect everything as long as they report to you any abnormalities found",B:"Gralloch the deer themselves but must retain the offal for your inspection",C:"Gralloch and dispose of the green offal if you have previously shown them how to inspect it",D:"Do nothing to the carcass without you being present",correct:"B"},
+  {id:181,code:"H95",cat:"Hygiene",q:"A deer runs onto a frozen pond, falls through the ice and drowns. A trained hunter may:",A:"Retrieve it, inspect it and sell it to a dealer in the normal way after draining it of water",B:"Retrieve it, inspect it and give it away to the beaters but not sell it",C:"Retrieve it, inspect it, fire a shot into it and then sell to the dealer",D:"None of these – the carcass must not enter the food chain because it was not killed by a legal hunting method",correct:"D"},
+  {id:182,code:"H96",cat:"Hygiene",q:"Your assistant is a good shot but not a trained hunter. You place him in a high seat and should tell him to:",A:"Note the animal's behaviour before shooting, gralloch but wait for you to inspect it.",B:"Gralloch the deer completely, leave the offal in the wood and drag out the carcass.",C:"Gralloch the green offal only and bury it",D:"Leave the un-gralloched carcass at the foot of the high seat and walk home.",correct:"A"},
+  {id:183,code:"H97",cat:"Hygiene",q:"You find a game animal freshly dead by the side of a road. What can you do with the carcass?",A:"Inform the local authority so they can dispose of the carcass",B:"Take it home and eat it yourself",C:"Give it away only",D:"Sell it to a game dealer only",correct:"A"},
+  {id:184,code:"H98",cat:"Hygiene",q:"You find a dead game animal with minimal damage lying by the roadside, what should you do?",A:"Sell it to a Food Business Operator",B:"Take it home to eat yourself",C:"Ensure that it cannot enter the food chain",D:"Take it home to feed your dog",correct:"C"},
+  {id:185,code:"H99",cat:"Hygiene",q:"The correct disposal route for large amounts of game larder offal and waste products is to:",A:"Dispose of in a recognised legal manner",B:"Sell it as pig food to a farmer",C:"Put it in a dustbin for Council rubbish collection",D:"Take it back out to the woods for scavengers.",correct:"A"},
+  {id:186,code:"H100",cat:"Hygiene",q:"For good food hygiene practice, when should waste be removed from the workplace?",A:"When the game has been collected by the dealer",B:"When the Environmental Health Officer is due to visit",C:"When it starts to get smelly",D:"When preparation of game for storage is complete",correct:"D"},
+  {id:187,code:"H101",cat:"Hygiene",q:"If you suspect game has been exposed to veterinary medication what is your legal responsibility?",A:"Label it dog food only",B:"Ensure the withdrawal period has been observed",C:"Bury in the woods and tell nobody",D:"You must inform all your friends that the meat may have side effects when eaten",correct:"B"},
+  {id:188,code:"H102",cat:"Hygiene",q:"You manage a deer park and your best stag has to be darted with a no withdrawal period drug, under veterinary supervision. Two months (eight weeks) later he is shot. The carcass:",A:"Can go into the food chain immediately it has been inspected",B:"Can never go into the food chain",C:"Could have gone into the food chain 6 months (26 weeks) after treatment",D:"Could have gone into the food chain 1 month (4 weeks) after treatment",correct:"B"},
+  {id:189,code:"H103",cat:"Hygiene",q:"If game has been recently treated with drugs, what is your legal responsibility?",A:"Ensure you observe any withdrawal period before it enters the food chain",B:"Shoot it and label it as dog food only",C:"Shoot it and bury in the woods and tell nobody",D:"Shoot it and attach a label stating that the meat may have side effects when eaten",correct:"A"},
+  {id:190,code:"H104",cat:"Hygiene",q:"If game has been recently treated with drugs, where would you find relevant information?",A:"On the packaging label",B:"The neighbouring keeper",C:"Social media sites",D:"Other syndicate members",correct:"A"},
+  {id:191,code:"H105",cat:"Hygiene",q:"If park deer have been recently treated with drugs prior to culling what is your legal responsibility as far a record keeping is concerned?",A:"Attach a label to the deer carcasses stating it has been recently treated with drugs and keep a copy of the label",B:"No records are required",C:"Maintain a record of the drugs administered and note the withdrawal period expiry date",D:"Tell the vet to record and report it",correct:"C"},
+  {id:192,code:"H106",cat:"Hygiene",q:"Why is it important to keep records of any veterinary treatments you have administered?",A:"So that you can avoid treating more than you need to",B:"To be able to report the treatment to the FSA",C:"So you can let the Vet know how well the treatment worked",D:"So you can monitor withdrawal periods and ensure game meat is safe to eat",correct:"D"},
+  {id:193,code:"H107",cat:"Hygiene",q:"If you suspect a notifiable disease you must?",A:"Label carcass as dog food only",B:"Report it to the Animal and Plant Health Agency at the earliest opportunity",C:"Bury carcass in the woods and tell nobody",D:"Warn all your friends the meat may have long term health effects if eaten",correct:"B"},
+  {id:194,code:"H108",cat:"Hygiene",q:"If you have a carcass with a minor abnormality, what should you do?",A:"Feed it to the dogs",B:"Keep it for home use",C:"Make sausages out of the normal looking parts",D:"Note it on your declaration",correct:"D"},
+  {id:195,code:"H109",cat:"Hygiene",q:"A carcass with a suspected notifiable disease must be:",A:"Hung up with others until disease is confirmed",B:"Quarantined for further inspection",C:"Left in the woods where it was culled",D:"Used for animal food only",correct:"B"},
+  {id:196,code:"H110",cat:"Hygiene",q:"The reason the law requires even suspicion of certain diseases to be reported to the Animal & Plant Health Agency is that:",A:"These diseases pose a risk to both human and animal health.",B:"Media action may be required to prevent a food scare",C:"The animal is suffering and it is cruel not to report it",D:"Researchers can only obtain their samples this way",correct:"A"},
+  {id:197,code:"H111",cat:"Hygiene",q:"Who would you inform if you suspected a notifiable disease?",A:"Police & Chief environmental health officer",B:"District Council",C:"Animal and Plant Health Agency",D:"Local Vet",correct:"C"},
+  {id:198,code:"H112",cat:"Hygiene",q:"If you report a suspicion of bovine TB to your local Animal and Plant Health Agency, the correct response from them is to:",A:"Tell you to preserve samples associated organs and hold the carcass for their inspection",B:"Order you to incinerate the carcass immediately",C:"Tell you to bury the carcass immediately",D:"Send you written permission to sell the carcass",correct:"A"},
+  {id:199,code:"H113",cat:"Hygiene",q:"On inspection, you find symptoms which lead you to suspect TB. You should report the fact to Animal and Plant Health Agency and:",A:"Incinerate or bury the infected glands and pluck and then sell the carcass",B:"Keep the infected glands and associated organs in a plastic bag in a cool place and isolate the carcass for examination",C:"Sell the carcass and freeze the glands in a double plastic bag",D:"Incinerate or bury the whole carcass",correct:"B"},
+  {id:200,code:"H114",cat:"Hygiene",q:"If you suspect a notifiable disease and inform the Animal and Plant Health Agency, what records must you keep?",A:"Weather, name of hunter and carcass sex and weight",B:"Date and place of cull",C:"The game dealer keeps records, you need keep none",D:"A receipt from the game dealer",correct:"B"},
+  {id:201,code:"H115",cat:"Hygiene",q:"If you suspect notifiable disease in game, you must?",A:"Collect and retain a receipt from the game dealer",B:"Record carcass details in your larder register",C:"Ask the game dealer to keep records, you need keep none",D:"Keep samples and carcass separate from other game and report to the Animal and Plant Health Agency",correct:"D"},
+  {id:202,code:"H116",cat:"Hygiene",q:"Who has a responsibility to keep records in respect of carcasses supplied for human consumption?",A:"The game dealer only.",B:"The head keeper only.",C:"The Restaurant manager only",D:"Everyone who supplies game at whatever level",correct:"D"},
+  {id:203,code:"H117",cat:"Hygiene",q:"The principle that all game must be traceable requires that large game should be individually labelled and that trays of small game should be labelled, when should this take place?",A:"When the carcasses are placed on the game-cart or transport after being shot.",B:"Immediately after being inspected by a trained person and before being placed in the larder.",C:"When being put on the transport for delivery to the game-dealer",D:"On delivery to the game-dealer",correct:"B"},
+  {id:204,code:"H118",cat:"Hygiene",q:"You have a large modern cold room/ chiller with separate hanging areas for large and small game so that cross contamination cannot take place. When you have both large and small game in the chiller, what is the maximum temperature at which it may be kept?",A:"10C",B:"7C",C:"4C",D:"2C",correct:"C"},
+  {id:205,code:"H119",cat:"Hygiene",q:"Carcasses of any game which have been handled in an unhygienic way must be;",A:"Carefully put with others to go to the dealer so that he does not notice the problem.",B:"Washed carefully to remove any contamination",C:"Always rejected so that they do not enter the human food chain.",D:"Used for making sausages",correct:"C"},
+];
+
+const MEAT_DECKS = [
+  { cat: "Hygiene", short: "Hygiene", color: "#CCFF66" },
+  { cat: "Deer", short: "Deer", color: "#FFCC33" },
+  { cat: "Wild boar", short: "Wild boar", color: "#FF9900" },
+];
+
+// A question is answerable only once its correct option is a real letter.
+const hasAnswer = (qq) => !!qq && qq.correct !== "?" && !!qq.correct;
+
+const speciesCatsFor = (decks) =>
+  new Set(decks.filter((d) => d.cat.startsWith("Species:")).map((d) => d.cat));
+
+// Each track is a self-contained exam: its own questions, decks, and mock-exam
+// parameters. `speciesCats` drives the optional "All species (mixed)" deck.
+const TRACKS = {
+  written: {
+    id: "written",
+    label: "Written Assessment",
+    title: "Written Assessment",
+    questions: QUESTIONS,
+    decks: WRITTEN_DECKS,
+    speciesCats: speciesCatsFor(WRITTEN_DECKS),
+    // DSC1 written module: 50 questions, pass mark 40/50 (80%).
+    examSize: 50,
+    examPass: 40,
+  },
+  meat: {
+    id: "meat",
+    label: "Meat Hygiene",
+    title: "Large Game Meat Hygiene",
+    questions: MEAT_QUESTIONS,
+    decks: MEAT_DECKS,
+    speciesCats: speciesCatsFor(MEAT_DECKS),
+    // Answered questions (Hygiene) play normally; unanswered ones (Deer / Wild
+    // boar) are labelled and their answers disabled — handled per question.
+    // Mock exam only draws from answered questions. M&H exam: 40 Qs, pass 32/40.
+    examSize: 40,
+    examPass: 32,
+  },
+};
+
+const TRACK_LIST = [TRACKS.written, TRACKS.meat];
 
 function shuffle(arr) {
   const a = [...arr];
@@ -313,11 +572,8 @@ function shuffle(arr) {
 
 const LETTERS = ["A", "B", "C", "D"];
 
-// DSC1 written module: 50 questions, pass mark 40/50 (80%).
-const EXAM_SIZE = 50;
-const EXAM_PASS = 40;
-
 export default function App() {
+  const [track, setTrack] = useState("written"); // "written" | "meat" — which exam
   // deck can be a cat string, "ALL", "ALL_SPECIES", or null (home)
   const [deck, setDeck] = useState(null);
   const [mode, setMode] = useState("mcq"); // "mcq" | "flash" | "exam" — persists across decks
@@ -333,21 +589,40 @@ export default function App() {
   const [examAnswers, setExamAnswers] = useState({}); // id -> chosen letter
   const [finished, setFinished] = useState(false); // exam results shown
 
+  // Everything below is scoped to the active track.
+  const activeTrack = TRACKS[track];
+  const activeQuestions = activeTrack.questions;
+  const activeDecks = activeTrack.decks;
+  const speciesCats = activeTrack.speciesCats;
+  const EXAM_SIZE = activeTrack.examSize;
+  const EXAM_PASS = activeTrack.examPass;
+  // Per-question answer availability. Unanswered questions (correct "?") are
+  // shown but their answers are disabled and labelled; answered ones play fully.
+  const answeredCounts = useMemo(() => {
+    const c = {};
+    for (const qq of activeQuestions) if (hasAnswer(qq)) c[qq.cat] = (c[qq.cat] || 0) + 1;
+    return c;
+  }, [activeQuestions]);
+  const unansweredTotal = useMemo(
+    () => activeQuestions.filter((qq) => !hasAnswer(qq)).length,
+    [activeQuestions]
+  );
+
   const byId = useMemo(
-    () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q])),
-    []
+    () => Object.fromEntries(activeQuestions.map((q) => [q.id, q])),
+    [activeQuestions]
   );
   const colorFor = useMemo(
-    () => Object.fromEntries(DECKS.map((d) => [d.cat, d.color])),
-    []
+    () => Object.fromEntries(activeDecks.map((d) => [d.cat, d.color])),
+    [activeDecks]
   );
 
   const deckLabel = useMemo(() => {
     if (deck === "ALL") return "All questions";
     if (deck === "ALL_SPECIES") return "All species";
-    const d = DECKS.find((x) => x.cat === deck);
+    const d = activeDecks.find((x) => x.cat === deck);
     return d ? d.short : "";
-  }, [deck]);
+  }, [deck, activeDecks]);
 
   const deckColor = useMemo(() => {
     if (deck === "ALL") return "#f2f5fa";
@@ -357,12 +632,13 @@ export default function App() {
 
   const startDeck = useCallback(
     (d) => {
-      let ids;
-      if (d === "ALL") ids = QUESTIONS.map((q) => q.id);
-      else if (d === "ALL_SPECIES")
-        ids = QUESTIONS.filter((q) => SPECIES_CATS.has(q.cat)).map((q) => q.id);
-      else ids = QUESTIONS.filter((q) => q.cat === d).map((q) => q.id);
-      let shuffled = shuffle(ids);
+      let qs;
+      if (d === "ALL") qs = activeQuestions;
+      else if (d === "ALL_SPECIES") qs = activeQuestions.filter((q) => speciesCats.has(q.cat));
+      else qs = activeQuestions.filter((q) => q.cat === d);
+      // Mock exam only draws from answered questions (unanswered can't be scored).
+      if (mode === "exam") qs = qs.filter(hasAnswer);
+      let shuffled = shuffle(qs.map((q) => q.id));
       if (mode === "exam") shuffled = shuffled.slice(0, EXAM_SIZE);
       setDeck(d);
       setOrder(shuffled);
@@ -376,10 +652,12 @@ export default function App() {
       setExamAnswers({});
       setFinished(false);
     },
-    [mode]
+    [mode, activeQuestions, speciesCats, EXAM_SIZE]
   );
 
   const q = byId[order[pos]];
+  // Unanswered question: shown but answering is disabled (no key yet).
+  const qLocked = !!q && !hasAnswer(q);
 
   // Shuffle the option order per question so position doesn't leak the answer.
   const optOrder = useMemo(() => (q ? shuffle(LETTERS) : []), [q?.id]);
@@ -394,6 +672,7 @@ export default function App() {
   const choose = useCallback(
     (letter, e) => {
       if (e && e.currentTarget) e.currentTarget.blur();
+      if (qLocked) return; // unanswered question — answering disabled
       if (solved) return; // once solved, options are locked
       if (wrong.includes(letter)) return; // already-tried wrong option
       setTries((t) => t + 1);
@@ -455,18 +734,18 @@ export default function App() {
       if (ok) byCat[cat].correct += 1;
     }
     const total = order.length;
-    const passNeeded = Math.min(EXAM_PASS, total); // scale if deck < 50
+    const passNeeded = Math.min(EXAM_PASS, total); // scale if deck < exam size
     return { score, total, passNeeded, passed: score >= passNeeded, byCat };
-  }, [mode, order, examAnswers, byId]);
+  }, [mode, order, examAnswers, byId, EXAM_PASS]);
 
   const correct = hits;
 
   // Count questions per deck for the home screen.
   const counts = useMemo(() => {
     const c = {};
-    for (const qq of QUESTIONS) c[qq.cat] = (c[qq.cat] || 0) + 1;
+    for (const qq of activeQuestions) c[qq.cat] = (c[qq.cat] || 0) + 1;
     return c;
-  }, []);
+  }, [activeQuestions]);
 
   // ── HOME ──────────────────────────────────────────────────────────────────
   if (!deck) {
@@ -475,9 +754,25 @@ export default function App() {
         <div style={styles.wrap}>
           <header style={styles.homeHeader}>
             <div style={styles.eyebrow}>DSC1 · DEER STALKING CERTIFICATE 1</div>
-            <h1 style={styles.homeTitle}>Question Bank</h1>
-            <p style={styles.homeSub}>{QUESTIONS.length} questions across 11 topics. Pick a mode, then a deck.</p>
+            <h1 style={styles.homeTitle}>{activeTrack.title}</h1>
+            <p style={styles.homeSub}>
+              {activeQuestions.length} questions across {activeDecks.length} topics. Pick an exam, mode, then a deck.
+            </p>
           </header>
+
+          <div style={styles.segment}>
+            {TRACK_LIST.map((tr) => (
+              <button
+                key={tr.id}
+                style={{ ...styles.segBtn, ...(track === tr.id ? styles.segActive : {}) }}
+                onClick={() => setTrack(tr.id)}
+              >
+                {tr.label}
+              </button>
+            ))}
+          </div>
+
+          <div style={styles.divider}>TEST MODE</div>
 
           <div style={styles.segment}>
             <button
@@ -500,28 +795,37 @@ export default function App() {
             </button>
           </div>
 
-          {mode === "exam" && (
+          {mode === "exam" ? (
             <p style={styles.examNote}>
-              Mock exam draws {EXAM_SIZE} random questions from your chosen deck — no feedback until the end. Pass mark {EXAM_PASS}/{EXAM_SIZE}. Decks with fewer than {EXAM_SIZE} questions use all of them.
+              {EXAM_SIZE} questions across all topics. No feedback until the end. Pass mark 80% ({EXAM_PASS}/{EXAM_SIZE}).
             </p>
-          )}
+          ) : unansweredTotal > 0 ? (
+            <p style={styles.pendingNote}>
+              ⚠ {unansweredTotal} question{unansweredTotal === 1 ? "" : "s"} have no answer key yet. They are shown and labelled, but can't be answered — mock exam skips them.
+            </p>
+          ) : null}
 
           <div style={{ ...styles.divider, marginTop: 22 }}>QUESTION BANKS</div>
 
           <button style={{ ...styles.deckRow, ...styles.deckAll }} onClick={() => startDeck("ALL")}>
-            <span style={styles.deckName}>Everything</span>
-            <span style={styles.deckCount}>{QUESTIONS.length}</span>
-          </button>
-          <button style={{ ...styles.deckRow, ...styles.deckAllSpecies }} onClick={() => startDeck("ALL_SPECIES")}>
-            <span style={styles.deckName}>All species (mixed)</span>
-            <span style={styles.deckCount}>
-              {DECKS.filter((d) => SPECIES_CATS.has(d.cat)).reduce((s, d) => s + (counts[d.cat] || 0), 0)}
+            <span style={styles.deckName}>
+              Everything
+              {unansweredTotal > 0 && <span style={styles.pendingBadge}>{unansweredTotal} unanswered</span>}
             </span>
+            <span style={styles.deckCount}>{activeQuestions.length}</span>
           </button>
+          {speciesCats.size > 0 && (
+            <button style={{ ...styles.deckRow, ...styles.deckAllSpecies }} onClick={() => startDeck("ALL_SPECIES")}>
+              <span style={styles.deckName}>All species (mixed)</span>
+              <span style={styles.deckCount}>
+                {activeDecks.filter((d) => speciesCats.has(d.cat)).reduce((s, d) => s + (counts[d.cat] || 0), 0)}
+              </span>
+            </button>
+          )}
 
           <div style={styles.divider}>TOPICS</div>
 
-          {DECKS.map((d) => (
+          {activeDecks.map((d) => (
             <button
               key={d.cat}
               style={{ ...styles.deckRow, borderLeft: `4px solid ${d.color}` }}
@@ -530,6 +834,9 @@ export default function App() {
               <span style={styles.deckName}>
                 <span style={{ ...styles.deckDot, background: d.color }} />
                 {d.short}
+                {(counts[d.cat] || 0) - (answeredCounts[d.cat] || 0) > 0 && (
+                  <span style={styles.pendingBadge}>answers pending</span>
+                )}
               </span>
               <span style={styles.deckCount}>{counts[d.cat] || 0}</span>
             </button>
@@ -552,7 +859,7 @@ export default function App() {
             </button>
             <div style={styles.deckTag}>
               <span style={{ ...styles.deckDot, background: deckColor }} />
-              {deckLabel} · Mock exam
+              {activeTrack.label} · {deckLabel} · Mock exam
             </div>
             <span style={{ width: 38 }} />
           </header>
@@ -585,7 +892,7 @@ export default function App() {
             {Object.entries(byCat)
               .sort((a, b) => a[0].localeCompare(b[0]))
               .map(([cat, { correct: c, total: t }]) => {
-                const short = (DECKS.find((d) => d.cat === cat) || {}).short || cat;
+                const short = (activeDecks.find((d) => d.cat === cat) || {}).short || cat;
                 const cpct = t ? Math.round((c / t) * 100) : 0;
                 return (
                   <div key={cat} style={styles.breakdownRow}>
@@ -615,6 +922,81 @@ export default function App() {
     );
   }
 
+  // ── LOCKED QUESTION (no answer key yet) ────────────────────────────────────
+  // The current question is unanswered: show it read-only, labelled, answers
+  // disabled. Answered questions in the same deck fall through to the quiz below.
+  if (qLocked) {
+    return (
+      <div style={styles.root}>
+        <div style={styles.wrap}>
+          <header style={styles.header}>
+            <button style={styles.backBtn} onClick={() => setDeck(null)}>
+              ‹ Decks
+            </button>
+            <div style={styles.deckTag}>
+              <span style={{ ...styles.deckDot, background: deckColor }} />
+              {activeTrack.label} · {deckLabel}
+            </div>
+            <button style={styles.ghostBtn} onClick={() => startDeck(deck)}>
+              ↻
+            </button>
+          </header>
+
+          {q ? (
+            <>
+              <div style={{ ...styles.card, borderTop: `3px solid ${deckColor}` }}>
+                <div style={styles.cardLabel}>
+                  <span style={{ color: colorFor[q.cat] || "#fff" }}>
+                    {(activeDecks.find((d) => d.cat === q.cat) || {}).short || q.cat}
+                    {q.code ? ` · ${q.code}` : ""}
+                  </span>
+                  <span style={styles.qNum}>
+                    {pos + 1} / {order.length}
+                  </span>
+                </div>
+                <p style={styles.question}>{q.q}</p>
+                <div style={styles.options}>
+                  {LETTERS.map((letter) => (
+                    <div key={letter} style={styles.refOption}>
+                      <span style={styles.refLetter}>{letter}</span>
+                      <span>{q[letter]}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={styles.noteBox}>
+                  ⚠ Unanswered — there is no answer key for this question yet, so
+                  answering is disabled. It is excluded from the mock exam.
+                </div>
+              </div>
+              <button style={styles.nextBtn} onClick={next}>
+                Next question →
+              </button>
+            </>
+          ) : (
+            <div style={styles.empty}>No questions.</div>
+          )}
+
+          <footer style={styles.footer}>
+            <div style={styles.progressRow}>
+              <span>
+                Question {pos + 1} of {order.length}
+              </span>
+              <span style={{ opacity: 0.6 }}>unanswered</span>
+            </div>
+            <div style={styles.track}>
+              <div
+                style={{
+                  ...styles.fill,
+                  width: order.length ? `${((pos + 1) / order.length) * 100}%` : "0%",
+                }}
+              />
+            </div>
+          </footer>
+        </div>
+      </div>
+    );
+  }
+
   // ── QUIZ ──────────────────────────────────────────────────────────────────
   return (
     <div style={styles.root}>
@@ -637,7 +1019,7 @@ export default function App() {
             <div style={{ ...styles.card, borderTop: `3px solid ${deckColor}` }}>
               <div style={styles.cardLabel}>
                 <span style={{ color: colorFor[q.cat] || "#fff" }}>
-                  {(DECKS.find((d) => d.cat === q.cat) || {}).short || q.cat}
+                  {(activeDecks.find((d) => d.cat === q.cat) || {}).short || q.cat}
                 </span>
                 <span style={styles.qNum}>
                   {pos + 1} / {order.length}
@@ -755,7 +1137,11 @@ export default function App() {
             )}
           </>
         ) : (
-          <div style={styles.empty}>No questions.</div>
+          <div style={styles.empty}>
+            {mode === "exam"
+              ? "No answered questions in this deck yet — try Hygiene or Everything."
+              : "No questions."}
+          </div>
         )}
 
         <footer style={styles.footer}>
@@ -840,6 +1226,50 @@ const styles = {
     border: "1px solid rgba(255,255,255,0.08)",
     borderRadius: 10,
     padding: "11px 13px",
+  },
+  pendingNote: {
+    margin: "12px 2px 0",
+    fontSize: 13,
+    lineHeight: 1.5,
+    color: "#ffe0a3",
+    background: "rgba(255,153,0,0.1)",
+    border: "1px solid rgba(255,153,0,0.35)",
+    borderRadius: 10,
+    padding: "11px 13px",
+  },
+  pendingBadge: {
+    fontSize: 10.5,
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: "#ffce7a",
+    background: "rgba(255,153,0,0.14)",
+    border: "1px solid rgba(255,153,0,0.35)",
+    borderRadius: 6,
+    padding: "2px 7px",
+    whiteSpace: "nowrap",
+  },
+  refOption: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: 11,
+    textAlign: "left",
+    width: "100%",
+    background: "rgba(255,255,255,0.04)",
+    border: "1px solid rgba(255,255,255,0.1)",
+    color: "#dbe4f2",
+    borderRadius: 13,
+    padding: "13px 15px",
+    fontSize: 14.5,
+    lineHeight: 1.35,
+    fontWeight: 500,
+    boxSizing: "border-box",
+  },
+  refLetter: {
+    color: "#6d80a1",
+    fontWeight: 700,
+    fontVariantNumeric: "tabular-nums",
+    flexShrink: 0,
   },
   resultVerdict: { fontSize: 15, fontWeight: 800, letterSpacing: "0.22em", marginBottom: 10 },
   resultScore: { fontSize: 56, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em" },
