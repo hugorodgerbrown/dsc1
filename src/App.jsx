@@ -585,8 +585,7 @@ export default function App() {
   const [hits, setHits] = useState(0); // correct attempts (score numerator)
   const [tries, setTries] = useState(0); // total attempts (score denominator)
   // exam mode
-  const [examPick, setExamPick] = useState(null); // letter chosen for current question
-  const [examAnswers, setExamAnswers] = useState({}); // id -> chosen letter
+  const [examAnswers, setExamAnswers] = useState({}); // id -> chosen letter (editable until submit)
   const [finished, setFinished] = useState(false); // exam results shown
 
   // Everything below is scoped to the active track.
@@ -648,7 +647,6 @@ export default function App() {
       setFlipped(false);
       setHits(0);
       setTries(0);
-      setExamPick(null);
       setExamAnswers({});
       setFinished(false);
     },
@@ -659,8 +657,14 @@ export default function App() {
   // Unanswered question: shown but answering is disabled (no key yet).
   const qLocked = !!q && !hasAnswer(q);
 
-  // Shuffle the option order per question so position doesn't leak the answer.
-  const optOrder = useMemo(() => (q ? shuffle(LETTERS) : []), [q?.id]);
+  // Stable per-question option order — shuffled once per deck session so it
+  // doesn't reshuffle when you navigate back and forth in the exam.
+  const optOrders = useMemo(() => {
+    const m = {};
+    for (const id of order) m[id] = shuffle(LETTERS);
+    return m;
+  }, [order]);
+  const optOrder = q ? optOrders[q.id] || LETTERS : [];
 
   const next = useCallback(() => {
     setWrong([]);
@@ -697,25 +701,31 @@ export default function App() {
     [order.length]
   );
 
-  // Exam: single pick, locked, no feedback. Recorded for end-of-exam results.
+  // Exam: answers are editable and revisitable until submit. No feedback yet.
   const examChoose = useCallback(
     (letter, e) => {
       if (e && e.currentTarget) e.currentTarget.blur();
-      if (examPick) return; // one pick per question
-      setExamPick(letter);
       if (q) setExamAnswers((a) => ({ ...a, [q.id]: letter }));
     },
-    [examPick, q]
+    [q]
   );
 
-  const examNext = useCallback(() => {
-    if (pos + 1 >= order.length) {
-      setFinished(true);
-    } else {
-      setExamPick(null);
-      setPos((p) => p + 1);
-    }
-  }, [pos, order.length]);
+  const examPrev = useCallback(() => setPos((p) => Math.max(0, p - 1)), []);
+  const examGoNext = useCallback(
+    () => setPos((p) => Math.min(order.length - 1, p + 1)),
+    [order.length]
+  );
+  const examSubmit = useCallback(() => {
+    const unanswered = order.filter((id) => !examAnswers[id]).length;
+    if (
+      unanswered > 0 &&
+      !window.confirm(
+        `${unanswered} question${unanswered === 1 ? "" : "s"} not answered. Submit anyway?`
+      )
+    )
+      return;
+    setFinished(true);
+  }, [order, examAnswers]);
 
   // Exam results (computed when finished).
   const examResult = useMemo(() => {
@@ -733,9 +743,17 @@ export default function App() {
       byCat[cat].total += 1;
       if (ok) byCat[cat].correct += 1;
     }
+    // Wrong / unanswered questions, for end-of-exam review.
+    const review = [];
+    for (const id of order) {
+      const qq = byId[id];
+      if (!qq) continue;
+      const picked = examAnswers[id];
+      if (picked !== qq.correct) review.push({ q: qq, picked });
+    }
     const total = order.length;
     const passNeeded = Math.min(EXAM_PASS, total); // scale if deck < exam size
-    return { score, total, passNeeded, passed: score >= passNeeded, byCat };
+    return { score, total, passNeeded, passed: score >= passNeeded, byCat, review };
   }, [mode, order, examAnswers, byId, EXAM_PASS]);
 
   const correct = hits;
@@ -848,7 +866,7 @@ export default function App() {
 
   // ── EXAM RESULTS ───────────────────────────────────────────────────────────
   if (mode === "exam" && finished && examResult) {
-    const { score, total, passNeeded, passed, byCat } = examResult;
+    const { score, total, passNeeded, passed, byCat, review } = examResult;
     const pct = total ? Math.round((score / total) * 100) : 0;
     return (
       <div style={styles.root}>
@@ -910,6 +928,28 @@ export default function App() {
                 );
               })}
           </div>
+
+          {review.length > 0 && (
+            <div style={styles.breakdownWrap}>
+              <div style={styles.breakdownTitle}>REVIEW — {review.length} INCORRECT</div>
+              {review.map(({ q: rq, picked }) => (
+                <div key={rq.id} style={styles.reviewItem}>
+                  <div style={styles.reviewQ}>
+                    {rq.q}
+                    {rq.conf === "Medium" && <span style={styles.unverifiedBadge}>unverified</span>}
+                  </div>
+                  <div style={{ ...styles.reviewLine, ...styles.reviewWrong }}>
+                    <span style={styles.reviewLbl}>Your answer</span>
+                    <span>{picked ? `${picked}. ${rq[picked]}` : "Not answered"}</span>
+                  </div>
+                  <div style={{ ...styles.reviewLine, ...styles.reviewRight }}>
+                    <span style={styles.reviewLbl}>Correct</span>
+                    <span>{rq.correct}. {rq[rq.correct]}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <button style={styles.nextBtn} onClick={() => startDeck(deck)}>
             Retake mock exam →
@@ -1009,9 +1049,14 @@ export default function App() {
             <span style={{ ...styles.deckDot, background: deckColor }} />
             {deckLabel}
           </div>
-          <button style={styles.ghostBtn} onClick={() => startDeck(deck)}>
-            ↻
-          </button>
+          {mode === "exam" ? (
+            // No restart during an exam — matches the real exam.
+            <span style={{ width: 38 }} />
+          ) : (
+            <button style={styles.ghostBtn} onClick={() => startDeck(deck)}>
+              ↻
+            </button>
+          )}
         </header>
 
         {q ? (
@@ -1064,18 +1109,18 @@ export default function App() {
                 <>
                   <div style={styles.options}>
                     {optOrder.map((letter) => {
-                      // No right/wrong feedback in exam — just show the selection.
+                      // Editable selection, no feedback — change it any time before submit.
+                      const picked = examAnswers[q.id];
                       let s = { ...styles.option };
-                      if (examPick === letter) s = { ...s, ...styles.optSelected };
+                      if (picked === letter) s = { ...s, ...styles.optSelected };
                       return (
                         <button
                           key={letter}
                           style={s}
                           onClick={(e) => examChoose(letter, e)}
-                          disabled={!!examPick}
                         >
                           <span>{q[letter]}</span>
-                          {examPick === letter && <span style={styles.mark}>●</span>}
+                          {picked === letter && <span style={styles.mark}>●</span>}
                         </button>
                       );
                     })}
@@ -1115,13 +1160,27 @@ export default function App() {
                 Next question →
               </button>
             ) : mode === "exam" ? (
-              <button
-                style={{ ...styles.nextBtn, opacity: examPick ? 1 : 0.4, cursor: examPick ? "pointer" : "not-allowed" }}
-                onClick={examNext}
-                disabled={!examPick}
-              >
-                {pos + 1 >= order.length ? "Finish & see results →" : "Next question →"}
-              </button>
+              <>
+                <div style={styles.examNav}>
+                  <button
+                    style={{ ...styles.navBtn, opacity: pos === 0 ? 0.4 : 1, cursor: pos === 0 ? "not-allowed" : "pointer" }}
+                    onClick={examPrev}
+                    disabled={pos === 0}
+                  >
+                    ‹ Previous
+                  </button>
+                  <button
+                    style={{ ...styles.navBtn, opacity: pos + 1 >= order.length ? 0.4 : 1, cursor: pos + 1 >= order.length ? "not-allowed" : "pointer" }}
+                    onClick={examGoNext}
+                    disabled={pos + 1 >= order.length}
+                  >
+                    Next ›
+                  </button>
+                </div>
+                <button style={styles.nextBtn} onClick={examSubmit}>
+                  Submit exam →
+                </button>
+              </>
             ) : flipped ? (
               <div style={styles.gradeRow}>
                 <button style={{ ...styles.gradeBtn, ...styles.missBtn }} onClick={() => grade(false)}>
@@ -1167,7 +1226,7 @@ export default function App() {
                 ...styles.fill,
                 width: order.length
                   ? `${(((mode === "exam"
-                      ? pos + (examPick ? 1 : 0)
+                      ? Object.keys(examAnswers).length
                       : pos + (mode === "mcq" ? (solved ? 1 : 0) : flipped ? 1 : 0)) ) / order.length) * 100}%`
                   : "0%",
               }}
@@ -1516,6 +1575,53 @@ const styles = {
     marginBottom: 26,
     outline: "none",
     transition: "opacity .15s",
+  },
+  examNav: { display: "flex", gap: 10, marginBottom: 10 },
+  navBtn: {
+    flex: 1,
+    background: "rgba(255,255,255,0.06)",
+    border: "1px solid rgba(255,255,255,0.16)",
+    color: "#eaf0f9",
+    borderRadius: 14,
+    padding: "13px 0",
+    fontSize: 14.5,
+    fontWeight: 600,
+    outline: "none",
+    transition: "opacity .15s",
+  },
+  reviewItem: {
+    padding: "12px 12px 6px",
+    borderTop: "1px solid rgba(255,255,255,0.06)",
+  },
+  reviewQ: {
+    fontSize: 14,
+    fontWeight: 600,
+    color: "#eaf0f9",
+    lineHeight: 1.4,
+    marginBottom: 9,
+    display: "flex",
+    alignItems: "flex-start",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  reviewLine: {
+    display: "flex",
+    gap: 10,
+    fontSize: 13.5,
+    lineHeight: 1.4,
+    padding: "5px 0",
+  },
+  reviewWrong: { color: "#ffb3cc" },
+  reviewRight: { color: "#d6f5a3" },
+  reviewLbl: {
+    flexShrink: 0,
+    width: 82,
+    fontSize: 11,
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: "#7f93b4",
+    paddingTop: 1,
   },
   empty: { padding: 40, textAlign: "center", color: "#7f93b4" },
   footer: { marginTop: 4 },
